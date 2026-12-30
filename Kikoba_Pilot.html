@@ -1,0 +1,315 @@
+<!doctype html><html lang="sw"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kikoba | Prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f1;color:#172d26;font:15px 'Segoe UI',system-ui,sans-serif}button,input,select,textarea{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e8ac49;outline-offset:2px}aside{width:238px;background:#102d25;color:#d1e1d7;position:fixed;inset:0 auto 0 0;padding:30px 18px;overflow:auto}.brand{display:flex;align-items:center;gap:12px;color:white;font-size:28px;font-weight:750;margin:0 8px 40px}.brand i{background:#bbeb9a;color:#102d25;border-radius:12px;padding:8px;display:flex}nav button{background:transparent;color:inherit;border:0;display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:9px;text-align:left;margin:3px 0}nav button.active,nav button:hover{background:#285143;color:#fff}svg{width:21px;height:21px;flex:none}main{margin-left:238px;padding:26px 34px 60px;max-width:1650px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap}header label{font-weight:650}button.primary,button.secondary{border:0;border-radius:9px;padding:9px 14px;font-weight:650;background:#174637;color:white}button.secondary{background:#e8efe7;color:#174637}button+button{margin-left:5px}nav button+button{margin-left:0}input,select,textarea{background:#fff;color:#172d26;border:1px solid #cdd9d0;border-radius:8px;padding:9px 11px;max-width:100%}textarea{width:100%;min-height:110px}.hero{background:radial-gradient(ellipse at 90% 110%,#3b7554,transparent 63%),#173b30;color:#fff;border-radius:19px;padding:28px 30px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:end;gap:20px}.hero p{color:#d1e5d5;margin:8px 0 0}.hero .primary{background:#c4edaa;color:#123428;white-space:nowrap}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.045em;margin-bottom:6px}h2{font-size:21px;margin:0 0 13px}h3{font-size:16px}small,.muted{color:#546b60}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#c3e9a9;font-weight:700}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}.card,.panel{background:white;border:1px solid #e0e7dd;border-radius:15px;padding:17px}.card i{display:inline-flex;color:#286342;background:#e8f5df;border-radius:10px;padding:8px;margin-bottom:13px}.card span{display:block;color:#546b60;font-size:13px}.card strong{display:block;font-size:clamp(17px,2.05vw,27px);letter-spacing:-.04em;margin-top:5px}.panel{margin-bottom:17px}.split{display:grid;grid-template-columns:2fr 1fr;gap:16px}.table{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #e8eee6}th{font-size:12px;color:#546b60}tr:last-child td{border:0}fieldset{border:0;padding:0;margin:0 0 12px}.row{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-bottom:12px}label.field{display:grid;gap:4px;font-size:13px;font-weight:650}label.field input,label.field select{min-width:130px}.pill{border-radius:99px;background:#e8f5df;color:#225233;padding:4px 9px;font-size:12px;display:inline-block}.warn{background:#fff0d1;color:#743a13}progress{width:100%;height:15px;accent-color:#438253}.status{min-height:20px;color:#275a41;margin-top:12px}.status.error{color:#9b3428}details{margin:8px 0}summary{cursor:pointer}hr{border:0;border-top:1px solid #e3ece3;margin:18px 0}.empty{padding:14px;color:#546b60}header .group{display:flex;gap:9px;align-items:center}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+@media(max-width:760px){aside{position:static;width:auto;padding:13px} .brand{margin:0 0 8px;font-size:23px}nav{display:flex;overflow:auto}nav button{width:auto;white-space:nowrap;padding:8px}main{margin:0;padding:17px}.hero{padding:19px;align-items:start;flex-direction:column}.cards{gap:8px}.card{padding:12px}}
+.record-link{display:inline-block;padding:8px 13px;background:#e8efe7;color:#174637;border-radius:9px;text-decoration:none;font-weight:650}.member-portal header{display:none}.profile-bar{gap:12px;flex-wrap:wrap}.profile-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.profile-bar span:first-child{display:flex;align-items:center;gap:8px;font-size:21px}.member-profile .cards .card:last-child{background:#e8f5df;border-color:#c9dfc0}@media(max-width:760px){
+body{font-size:15px} aside{padding:12px 14px} .brand{margin-bottom:10px} nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible} nav button{width:100%;min-height:46px;margin:0;white-space:normal;gap:6px;font-size:12px} nav button svg{width:16px;height:16px}
+main{padding:14px;min-width:0} header{margin-bottom:14px} header .group{width:100%} #group{flex:1;min-width:0} .hero{gap:12px;margin-bottom:12px} .hero h1{overflow-wrap:anywhere} .cards{grid-template-columns:repeat(2,minmax(0,1fr))} .card strong{font-size:18px;overflow-wrap:anywhere} .panel{padding:13px;min-width:0} button.primary,button.secondary{min-height:44px} .row label.field{flex:1 1 145px;min-width:0} input,select,textarea{min-width:0!important;font-size:16px}
+.table table,.table tbody,.table tr,.table td{display:block;white-space:normal;width:100%} .table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .table tr{border:1px solid #e0e7dd;border-radius:10px;margin:0 0 8px;padding:6px 9px} .table td{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px;padding:7px 0;border:0;overflow-wrap:anywhere} .table td::before{content:attr(data-label);font-weight:650;color:#546b60;font-size:12px} .table td:has(details),.table td:has(form){display:block} .table td:has(details)::before,.table td:has(form)::before{display:none}
+}
+.fallback details{padding:10px 0;border-bottom:1px solid #e0e7dd}.fallback summary{font-weight:700}</style>
+<aside><div class="brand"><i id="logo"></i>Kikoba</div><nav id="nav" aria-label="Menyu kuu"></nav></aside><main><header><div class="group"><label for="group">Kikundi</label><select id="group"></select></div><div><span class="pill">Android pilot · Data ya mfano</span> <button class="secondary" data-connect-gateway="true">Unganisha SMS</button> <small id="gateway-status" role="status"></small> <button class="secondary" data-nav="settings">Mipangilio</button></div></header><div id="content"><section class="fallback"><div class="hero"><div><p class="eyebrow">Demo · Data ya mfano</p><h1>Kikoba</h1><p>Muhtasari wa kikundi cha mfano</p></div></div><div class="panel"><h2>Angalia mfano wa mfumo</h2><details open><summary>Muhtasari</summary><p>Dashboard ya msimamizi inaonyesha jumla ya hisa, mikopo inayodaiwa na michango ya jamii.</p></details><details><summary>Rekodi ya mwanachama</summary><p>Hisa, deni la mkopo, riba, marejesho, pesa ya jamii na adhabu.</p></details><details><summary>SMS za M-Koba</summary><p>SMS za hisa, mikopo na marejesho huonekana kwenye historia ya miamala baada ya kusomwa.</p></details><p>Kwa demo inayofanya kazi, pakua faili na lifungue kwenye browser inayoruhusu JavaScript.</p></div></section></div><div id="status" class="status" role="status"></div></main>
+<script>
+const icons={home:'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M22 21v-2a4 4 0 0 0-3-4 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8',shares:'M3 20h18 M6 16v-5 M12 16V4 M18 16V8',loan:'M3 7h18v12H3z M3 10h18 M7 15h4',heart:'M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 22l8.8-9a5.1 5.1 0 0 0 0-7.2',fine:'M12 3l10 17H2z M12 9v5 M12 17v.1',sms:'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',report:'M5 3h10l4 4v14H5z M8 11h8 M8 15h8 M8 18h5',settings:'M4 7h16 M4 17h16 M8 4v6 M16 14v6',coins:'M12 3c5 0 9 1.5 9 3.5S17 10 12 10 3 8.5 3 6.5 7 3 12 3z M3 7v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5V7 M3 12v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5'};
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+const pages={home:'Muhtasari',users:'Wanachama',shares:'Hisa na gawio',loan:'Mikopo',heart:'Mfuko wa jamii',fine:'Adhabu',sms:'SMS za M-Koba',report:'Ripoti',settings:'Mipangilio'};
+const typeLabels={share:'Hisa',loan:'Mkopo uliotolewa',repay:'Marejesho',social:'Malipo ya jamii',fine:'Adhabu',finePaid:'Malipo ya adhabu',dividend:'Gawio',request:'Ombi la mkopo'};
+const $=id=>document.getElementById(id);
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tz='Africa/Dar_es_Salaam';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const currentMonth=()=>today().slice(0,7);
+const phone=x=>String(x).replace(/\D/g,'').replace(/^0(?=\d{9}$)/,'255');
+const tzs=x=>'TSh '+new Intl.NumberFormat('en-TZ',{maximumFractionDigits:2}).format(x);
+const total=arr=>arr.reduce((a,b)=>a+b,0);
+const fresh=(name,id=uid())=>({id,name,rate:10,method:'once',months:3,fee:5000,start:currentMonth(),members:[],ledger:[],reviews:[],charges:[]});
+function seed(){const g=fresh('THINK GROW RICH · Mfano','demo');g.members=[{id:'m1',name:'Asha Mushi',phone:'255700000001',joined:currentMonth()},{id:'m2',name:'Baraka Mollel',phone:'255700000002',joined:currentMonth()},{id:'m3',name:'Neema Joseph',phone:'255700000003',joined:currentMonth()}];const t=today();g.ledger=[{id:'s1',type:'share',member:'m1',amount:180000,date:t},{id:'s2',type:'share',member:'m2',amount:100000,date:t},{id:'s3',type:'share',member:'m3',amount:220000,date:t},{id:'l1',type:'loan',member:'m2',amount:250000,date:t,rate:10,method:'once',months:3},{id:'r1',type:'repay',member:'m2',loan:'l1',amount:80000,date:t},{id:'c1',type:'social',member:'m1',amount:5000,date:t}];return {groups:[g],selected:g.id};}
+let state;
+try{state=JSON.parse(localStorage.getItem('kikoba-android-pilot-v1'))||seed()}catch{state=seed()}
+const route=new URLSearchParams(location.hash.slice(1));
+const standalone=route.get('mwanachama');
+let profile=standalone, memberPortal=Boolean(standalone);
+let page='home', memberTab='summary';
+const g=()=>state.groups.find(x=>x.id===(standalone?route.get('kikundi'):state.selected));
+function persist(){try{localStorage.setItem('kikoba-android-pilot-v1',JSON.stringify(state));}catch{ /* Keep the demo usable in this tab if storage is unavailable. */ }}
+function addMonths(month,n){const [y,m]=month.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7);}
+function accrue(group){for(let m=group.start;m<=currentMonth();m=addMonths(m,1)){for(const member of group.members.filter(p=>p.joined<=m)){if(!group.charges.some(c=>c.member===member.id&&c.month===m))group.charges.push({member:member.id,month:m,amount:socialFee(group,m)});}}}
+function schedule(loan){let principal=loan.amount;const rows=[];for(let i=0;i<loan.months;i++){const part=i===loan.months-1?principal:Math.floor(loan.amount/loan.months);const basis=loan.method==='reducing'?principal:loan.amount;const interest=loan.method==='once'&&i!==0?0:Math.round(basis*loan.rate/100);const month=addMonths(loan.date.slice(0,7),i+1);const [y,m]=month.split('-').map(Number);const last=new Date(Date.UTC(y,m,0)).getUTCDate();rows.push({due:month+'-'+String(Math.min(last,Number(loan.date.slice(8,10)))).padStart(2,'0'),part,interest});principal-=part;}return rows;}
+function balance(loan, group=g()){const rows=schedule(loan);const interest=total(rows.map(x=>x.interest));const payments=group.ledger.filter(x=>x.type==='repay'&&x.loan===loan.id).sort((a,b)=>a.date.localeCompare(b.date));let remaining=total(payments.map(x=>x.amount));let interestPaid=0,principalPaid=0;for(const row of rows){const i=Math.min(remaining,row.interest);remaining-=i;interestPaid+=i;const p=Math.min(remaining,row.part);remaining-=p;principalPaid+=p;}return {interest,interestPaid,principalPaid,paid:interestPaid+principalPaid,debt:loan.amount+interest-interestPaid-principalPaid,principalDue:loan.amount-principalPaid,interestDue:interest-interestPaid,rows};}
+const sum=(type,member)=>total(g().ledger.filter(x=>x.type===type&&(!member||x.member===member)).map(x=>x.amount));
+const charges=member=>total(g().charges.filter(x=>!member||x.member===member).map(x=>x.amount));
+const loans=member=>g().ledger.filter(x=>x.type==='loan'&&(!member||x.member===member));
+const name=id=>g().members.find(x=>x.id===id)?.name||'—';
+const methodLabel={once:'Mara moja kwa mkopo',flat:'Kila mwezi · kiasi cha awali',reducing:'Kila mwezi · salio la ratiba'};
+const field=(label,inner)=>'<label class="field">'+label+inner+'</label>';
+const input=(n,type='text',v='',extra='')=>'<input required name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+extra+'>';
+const moneyInput=n=>input(n,'number','','min="1" max="100000000000" step="1"');
+const options=(items,selected)=>items.map(([v,l])=>'<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(l)+'</option>').join('');
+const select=(n,items,selected)=>'<select required name="'+n+'">'+options(items,selected)+'</select>';
+const members=()=>[['','Chagua mwanachama'],...g().members.map(m=>[m.id,m.name])];
+const button=(label,cls='primary')=>'<button class="'+cls+'">'+label+'</button>';
+const form=(id,fields,label)=>'<form data-form="'+id+'" class="row">'+fields+button(label)+'</form>';
+const panel=(title,body)=>'<section class="panel"><h2>'+title+'</h2>'+body+'</section>';
+const table=(cols,rows)=>rows.length?'<div class="table"><table><thead><tr>'+cols.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td data-label="'+esc(cols[i])+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Hakuna rekodi bado.</div>';
+const card=(k,t,v)=>'<div class="card"><i>'+icon(k)+'</i><span>'+t+'</span><strong>'+v+'</strong></div>';
+const compareTransaction=(a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'');
+const newestFirst=list=>[...list].reverse().sort((a,b)=>compareTransaction(b,a));
+function activity(list){return table(['Muamala','Mwanachama','Tarehe','Kiasi'],newestFirst(list).map(t=>['<span class="pill">'+typeLabels[t.type]+'</span>',esc(name(t.member)),esc(t.date),tzs(t.amount)]));}
+function memberSummary(m){
+ const id=m.id,b=loans(id).map(l=>balance(l));
+ const principal=total(b.map(x=>x.principalDue)),interest=total(b.map(x=>x.interestDue));
+ const socialPaid=sum('social',id),socialDue=Math.max(0,charges(id)-socialPaid);
+ const finesPaid=sum('finePaid',id),finesDue=Math.max(0,sum('fine',id)-finesPaid);
+ const statusAmount=(due,paid)=>due>0?-due:paid;
+ return [esc(m.name),...[
+  sum('share',id),principal,statusAmount(interest,total(b.map(x=>x.interestPaid))),
+  total(b.map(x=>x.paid)),statusAmount(socialDue,socialPaid),finesDue,
+  principal+interest+socialDue+finesDue
+ ].map(tzs)];
+}
+const memberAmount=()=>field('Mwanachama',select('member',members()))+field('Kiasi (TSh)',moneyInput('amount'))+field('Tarehe',input('date','date',today()));
+const memberCols=['Mwanachama','Hisa','Mikopo','Riba','Marejesho','Pesa ya jamii','Adhabu','Jumla ya madeni'];
+function summaryTable(members){
+ return '<p class="muted">Mikopo inaonyesha deni la mkopo bila riba. Kwenye Riba na Pesa ya jamii, alama ya kutoa inaonyesha kiasi kinachodaiwa. Kiasi chanya kinaonyesha malipo yaliyofanyika baada ya deni la safu hiyo kulipwa lote. Adhabu inaonyesha kiasi kinachodaiwa.</p>'+table(memberCols,members.map(memberSummary));
+}
+function memberLoans(m){
+ const rows=loans(m.id).map(l=>{
+  const b=balance(l);
+  const payments=g().ledger.filter(x=>x.type==='repay'&&x.loan===l.id).sort(compareTransaction);
+  const through=[];
+  let previous={principalPaid:0,interestPaid:0};
+  const history=table(['Tarehe','Malipo','Mkopo uliolipwa','Riba iliyolipwa'],payments.map(x=>{
+   through.push(x);
+   const after=balance(l,{ledger:through});
+   const row=[esc(x.date),tzs(x.amount),tzs(after.principalPaid-previous.principalPaid),tzs(after.interestPaid-previous.interestPaid)];
+   previous=after;
+   return row;
+  }).reverse());
+  return [esc(l.date),tzs(l.amount),tzs(b.principalPaid),tzs(b.interestPaid),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),'<span class="pill">'+(b.debt?'Unaendelea':'Umelipwa')+'</span>',tzs(b.debt),'<details><summary>Angalia malipo</summary>'+history+'</details>'];
+ });
+ return table(['Tarehe','Mkopo uliotolewa','Mkopo uliolipwa (bila riba)','Riba iliyolipwa','Jumla iliyolipwa','Deni la mkopo (bila riba)','Riba inayodaiwa','Hali','Jumla ya deni la mkopo (pamoja na riba)','Historia'],rows);
+}
+const expenseTypes={funeral:'Misiba',celebration:'Sherehe',transport:'Nauli za mikutano',drinks:'Vinywaji',other:'Mengineyo'};
+function socialFee(group,month){return [...(group.feeHistory||[])].reverse().find(x=>x.month<=month)?.amount??group.fee;}
+function fundBalance(group,asOf=today()){
+ const collected=total(group.ledger.filter(x=>x.type==='social'&&x.date<=asOf).map(x=>x.amount));
+ const spent=total((group.expenses||[]).filter(x=>x.date<=asOf).map(x=>x.amount));
+ return {collected,spent,remaining:collected-spent};
+}
+function saveExpense(group,f){
+ const amount=Number(f.amount),description=f.description.trim();
+ if(!Object.hasOwn(expenseTypes,f.category)||!description||!Number.isSafeInteger(amount)||amount<=0||!f.date||f.date>today())throw Error('Hakiki aina, maelezo, tarehe na kiasi cha matumizi.');
+ const dates=[f.date,...(group.expenses||[]).map(x=>x.date).filter(date=>date>=f.date)];
+ if(dates.some(date=>fundBalance(group,date).remaining<amount))throw Error('Salio la mfuko halitoshi kwa tarehe hiyo.');
+ (group.expenses??=[]).push({id:uid(),date:f.date,category:f.category,description,amount});
+}
+function monthlySocial(member){
+ const payments=new Map(g().members.map(m=>[m.id,sum('social',m.id)]));
+ const months=[...g().charges].filter(x=>!member||x.member===member).sort((a,b)=>a.month.localeCompare(b.month));
+ return table(['Mwezi',...(!member?['Mwanachama']:[]),'Imetozwa','Imelipwa','Deni'],months.map(c=>{
+  const paid=Math.min(c.amount,payments.get(c.member)||0);
+  payments.set(c.member,(payments.get(c.member)||0)-paid);
+  return [esc(c.month),...(!member?[esc(name(c.member))]:[]),tzs(c.amount),tzs(paid),tzs(c.amount-paid)];
+ }).reverse());
+}
+function fundView(){
+ const group=g(),b=fundBalance(group),expenses=[...(group.expenses||[])].sort((a,b)=>b.date.localeCompare(a.date));
+ const categories=Object.entries(expenseTypes).map(([id,label])=>[label,tzs(total(expenses.filter(x=>x.category===id).map(x=>x.amount)))]);
+ return '<div class="cards">'+card('heart','Michango iliyopokelewa',tzs(b.collected))+card('report','Jumla ya matumizi',tzs(b.spent))+card('coins','Salio la mfuko',tzs(b.remaining))+'</div>'+panel('Matumizi kwa aina',table(['Aina','Jumla'],categories))+panel('Historia ya matumizi',table(['Tarehe','Aina','Maelezo','Kiasi'],expenses.map(x=>[esc(x.date),esc(expenseTypes[x.category]),esc(x.description),tzs(x.amount)])));
+}
+function renderProfile(){
+ const group=g(),m=group?.members.find(x=>x.id===profile);
+ document.body.classList.add('member-profile');
+ document.body.classList.toggle('member-portal',memberPortal);
+ if(!m){$('content').innerHTML=panel('Rekodi haipatikani','Fungua rekodi tena kutoka kwenye orodha ya wanachama.');return;}
+ accrue(group);
+ document.title=m.name+' · Kikoba';
+ const menu=[['summary','Muhtasari wangu','home'],['shares','Hisa zangu','shares'],['loans','Mikopo yangu','loan'],['social','Pesa ya jamii','heart'],['fines','Adhabu','fine'],['history','Miamala yangu','report'],['reports','Ripoti yangu','report']];
+ $('nav').innerHTML=memberPortal?menu.map(([id,label,k])=>'<button class="'+(memberTab===id?'active':'')+'" '+(memberTab===id?'aria-current="page"':'')+' data-member-tab="'+id+'">'+icon(k)+label+'</button>').join(''):Object.entries(pages).map(([id,label])=>'<button class="'+(id==='users'?'active':'')+'" data-nav="'+id+'">'+icon(id)+label+'</button>').join('');
+ const own=group.ledger.filter(x=>x.member===m.id);
+ const tiles=memberSummary(m).slice(1).map((value,i)=>card(['shares','loan','coins','report','heart','fine','coins'][i],memberCols[i+1],value)).join('');
+ const recent=newestFirst(own).slice(0,3);
+ const deadlines=loans(m.id).flatMap(l=>{const b=balance(l);let cumulative=0;return b.rows.map(r=>{const before=cumulative;cumulative+=r.part+r.interest;return {...r,amount:Math.max(0,cumulative-Math.max(before,b.paid))};}).filter(r=>r.amount>0).slice(0,1);}).sort((a,b)=>a.due.localeCompare(b.due));
+ const next=deadlines[0], upcoming=next?panel(next.due<today()?'Awamu iliyochelewa':'Awamu inayofuata','<strong>'+tzs(next.amount)+'</strong> · '+esc(next.due)):'';
+ const overview='<div class="cards">'+tiles+'</div>'+(next?'<div class="split">'+panel('Miamala ya karibuni',activity(recent))+upcoming+'</div>':panel('Miamala ya karibuni',activity(recent)));
+ const download=form('exportMember',field('Kuanzia','<input name="from" type="date">')+field('Hadi','<input name="to" type="date">'),'Pakua ripoti yangu (CSV)');
+ const social=panel('Michango yangu kwa mwezi',monthlySocial(m.id))+fundView();
+ const views={summary:overview,shares:panel('Hisa na gawio',activity(own.filter(x=>['share','dividend'].includes(x.type)))),loans:panel('Mikopo na marejesho',memberLoans(m)),social,fines:panel('Adhabu na malipo',activity(own.filter(x=>['fine','finePaid'].includes(x.type)))),history:panel('Historia ya miamala',activity(own)),reports:panel('Ripoti yangu',download)};
+ const controls=standalone?'':memberPortal?'<button class="secondary" data-portal="close">Rudi kwenye rekodi ya admin</button>':'<button class="secondary" data-close-profile="true">Rudi kwa wanachama</button><button class="secondary" data-portal="open">Angalia ukurasa wa mwanachama</button>';
+ const tabs=memberPortal?'':'<div class="row">'+menu.filter(([id])=>['summary','loans','history'].includes(id)).map(([id,label])=>'<button data-member-tab="'+id+'" aria-pressed="'+(memberTab===id)+'" class="'+(memberTab===id?'primary':'secondary')+'">'+label.replace(/ wangu| yangu/g,'')+'</button>').join('')+'</div>';
+ $('content').innerHTML=(controls?'<div class="row">'+controls+'</div>':'')+'<section id="member-view"><div class="hero"><div><div class="eyebrow">'+esc(group.name)+'</div><h1>'+esc(m.name)+'</h1><p>'+esc(m.phone)+' · Alijiunga '+esc(m.joined)+'</p></div>'+(!memberPortal?'<button class="primary" data-export="true">Pakua ripoti ya mwanachama</button>':'')+'</div>'+tabs+views[memberTab]+'</section>';
+}
+function render(){
+if(profile){renderProfile();return;}
+document.body.classList.remove('member-profile','member-portal');
+document.title='Kikoba — Usimamizi wa vikundi';
+const group=g();accrue(group);persist();
+$('group').innerHTML=options(state.groups.map(x=>[x.id,x.name]),state.selected);
+$('nav').innerHTML=Object.entries(pages).map(([k,v])=>'<button data-nav="'+k+'" class="'+(page===k?'active':'')+'" '+(page===k?'aria-current="page"':'')+'>'+icon(k)+v+'</button>').join('');
+let body='';
+if(page==='home'){const collected=sum('social'),expected=charges(),debt=total(loans().map(l=>balance(l).debt));body='<div class="hero"><div><div class="eyebrow">Dashboard ya msimamizi</div><h1>'+esc(group.name)+'</h1><p>'+group.members.length+' wanachama · '+esc(currentMonth())+'</p></div><button class="primary" data-nav="sms">Ingiza SMS</button></div><div class="cards">'+card('shares','Jumla ya hisa',tzs(sum('share')))+card('loan','Mikopo inayodaiwa',tzs(debt))+card('heart','Jamii iliyolipwa',tzs(collected))+card('coins','Riba iliyolipwa',tzs(total(loans().map(l=>balance(l).interestPaid))))+'</div><div class="split">'+panel('Miamala ya karibuni',activity(newestFirst(group.ledger).slice(0,6)))+panel('Mfuko wa jamii','<p class="muted">Makusanyo dhidi ya kiasi kilichotozwa</p><h2>'+tzs(collected)+'</h2><progress aria-label="Makusanyo ya jamii" value="'+Math.min(collected,expected)+'" max="'+(expected||1)+'"></progress><p class="muted">'+tzs(expected)+' imetozwa</p><button data-nav="heart" class="secondary">Angalia mfuko</button><hr><p><strong>'+group.reviews.filter(r=>!r.done).length+'</strong> SMS zinazosubiri uhakiki</p><button data-nav="sms" class="secondary">Fungua uhakiki</button>')+'</div>';}
+if(page==='users'){body=panel('Ongeza mwanachama',form('member',field('Jina',input('name'))+field('Namba ya simu',input('phone','tel'))+field('Mwezi aliojiunga',input('joined','month',currentMonth())),'Ongeza'))+panel('Wanachama',table(['Mwanachama','Namba','Alijiunga','Rekodi'],group.members.map(x=>[esc(x.name),esc(x.phone),esc(x.joined),'<button class="secondary" data-profile="'+esc(x.id)+'">Fungua</button>'])));}
+if(page==='shares'){body=panel('Nunua hisa',form('share',memberAmount(),'Rekodi hisa'))+panel('Gawio',form('dividend',memberAmount(),'Rekodi gawio'))+panel('Rekodi za hisa na gawio',activity(group.ledger.filter(t=>['share','dividend'].includes(t.type))));}
+if(page==='loan'){const fields=memberAmount()+field('Riba (%)',input('rate','number',group.rate,'min="0" max="100" step="0.01"'))+field('Namna ya kuhesabu',select('method',Object.entries(methodLabel),group.method))+field('Miezi',input('months','number',group.months,'min="1" max="60"'));const list=loans();
+body=panel('Maombi na utoaji wa mikopo',form('request',fields,'Weka ombi')+table(['Mwanachama','Kiasi','Hali','Idhini'],group.ledger.filter(x=>x.type==='request').map(x=>[esc(name(x.member)),tzs(x.amount),esc(x.status||'Inasubiri'),x.status?'—':'<button class="secondary" data-approve="'+x.id+'">Idhinisha</button> <button class="secondary" data-reject="'+x.id+'">Kataa</button>']))+'<details><summary>Rekodi mkopo ambao tayari umetolewa</summary>'+form('loan',fields,'Rekodi mkopo')+'</details>')+
+panel('Rekodi marejesho',form('repay',field('Mkopo',select('loan',[['','Chagua mkopo'],...list.filter(x=>balance(x).debt>0).map(x=>[x.id,name(x.member)+' · '+tzs(balance(x).debt)+' · '+x.date])]))+field('Kiasi (TSh)',moneyInput('amount'))+field('Tarehe',input('date','date',today())),'Rekodi malipo'))+
+panel('Mikopo na ratiba',table(['Mwanachama','Mkopo','Riba','Imelipwa','Deni kuu','Riba inayodaiwa','Jumla ya deni','Ratiba'],list.map(x=>{const b=balance(x);return [esc(name(x.member)),tzs(x.amount),tzs(b.interest),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),tzs(b.debt),'<details><summary>Angalia</summary>'+table(['Tarehe','Deni kuu','Riba'],b.rows.map(y=>[y.due,tzs(y.part),tzs(y.interest)]))+'</details>'];}))); }
+if(page==='heart'){body=fundView()+panel('Rekodi matumizi ya mfuko',form('fundExpense',field('Aina',select('category',Object.entries(expenseTypes)))+field('Maelezo',input('description','text','','maxlength="160"'))+field('Kiasi (TSh)',moneyInput('amount'))+field('Tarehe',input('date','date',today())),'Hifadhi matumizi'))+panel('Tozo na malipo ya jamii','<p class="muted">Tozo ya mwezi ni '+tzs(socialFee(group,currentMonth()))+' kwa mwanachama. Mfumo huongeza deni la mwezi unapofunguliwa. Malipo yanarekodiwa tofauti.</p>'+form('social',memberAmount(),'Rekodi malipo'))+panel('Tozo, malipo na madeni',table(['Mwanachama','Mwezi huu','Jumla iliyotozwa','Imelipwa','Deni','Malipo ya ziada'],group.members.map(m=>{const expected=charges(m.id),paid=sum('social',m.id);return [esc(m.name),tzs(total(group.charges.filter(c=>c.member===m.id&&c.month===currentMonth()).map(c=>c.amount))),tzs(expected),tzs(paid),tzs(Math.max(0,expected-paid)),tzs(Math.max(0,paid-expected))]})))+panel('Michango kwa mwezi',monthlySocial())+panel('Historia ya malipo',activity(group.ledger.filter(t=>t.type==='social')));}
+if(page==='fine'){body=panel('Adhabu za kikundi',form('fine',memberAmount()+field('Sababu',input('reason')),'Toza adhabu')+form('finePaid',memberAmount(),'Rekodi malipo')+table(['Mwanachama','Imetozwa','Imelipwa','Deni'],group.members.map(m=>[esc(m.name),tzs(sum('fine',m.id)),tzs(sum('finePaid',m.id)),tzs(sum('fine',m.id)-sum('finePaid',m.id))])))+panel('Historia ya adhabu',activity(group.ledger.filter(t=>['fine','finePaid'].includes(t.type))));}
+if(page==='sms'){body=panel('Ingiza SMS ya M-Koba','<p class="muted">Bandika SMS ya hisa, mkopo uliotolewa au marejesho. Chagua kikundi husika juu.</p>'+((group.id==='demo')?'<div class="row"><button class="secondary" data-sample-sms="true">Weka SMS ya mfano</button></div>':'')+form('sms','<textarea name="message" aria-label="SMS ya M-Koba" maxlength="3000" required></textarea>','Soma SMS'))+panel('SMS za kuhakiki',table(['Aina','Taarifa','Sababu','Hatua'],group.reviews.filter(r=>!r.done).map(r=>[typeLabels[r.data?.type]||'Haijatambulika','<details><summary>'+esc(r.data?tzs(r.data.amount):'Angalia SMS')+'</summary><div style="white-space:normal;min-width:200px">'+esc(r.raw)+'</div></details>',esc(r.reason),r.data?'<form class="row" data-form="review"><input type="hidden" name="id" value="'+r.id+'">'+(r.data.type==='repay'?select('target',[['','Chagua mkopo'],...loans().filter(l=>balance(l).debt>0&&group.members.find(m=>m.id===l.member)?.phone===r.data.phone).map(l=>[l.id,name(l.member)+' · '+tzs(balance(l).debt)+' · '+l.date])]):'')+field('Sababu ya uthibitisho',input('reason'))+button('Thibitisha','secondary')+'</form>':'—'])))+panel('Historia ya SMS',table(['Tarehe','Hali','Aina','SMS na maelezo'],[...group.reviews].reverse().map(r=>[esc(r.received||r.data?.date||'—'),esc(r.status||(r.done?'Imekamilika':'Inahitaji uhakiki')),typeLabels[r.data?.type]||'—','<details><summary>Angalia SMS</summary><p style="white-space:normal">'+esc(r.raw)+'</p><p>'+esc(r.resolution||r.reason||'')+'</p></details>'])));}
+if(page==='report'){body=panel('Muhtasari kwa mwanachama',summaryTable(group.members)+'<button class="secondary" data-export="true">Pakua ripoti ya kikundi</button>')+panel('Ripoti kwa kipindi',form('exportMember',field('Mwanachama','<select name="member">'+options([['','Kikundi kizima'],...members().slice(1)])+'</select>')+field('Kuanzia','<input name="from" type="date">')+field('Hadi','<input name="to" type="date">'),'Pakua CSV'))+panel('Historia ya miamala',activity(group.ledger.filter(t=>t.type!=='request')));}
+if(page==='settings'){body=panel('Sheria za kikundi',form('settings',field('Riba (%)',input('rate','number',group.rate,'min="0" max="100" step="0.01"'))+field('Namna ya kuhesabu',select('method',Object.entries(methodLabel),group.method))+field('Miezi',input('months','number',group.months,'min="1" max="60"'))+field('Jamii kwa mwezi (TSh)',input('fee','number',group.fee,'min="0" step="1" max="100000000000"')),'Hifadhi')+'<p class="muted">Mabadiliko ya riba yanatumika kwa mikopo mipya. Tozo mpya ya jamii inaanza mwezi unaofuata. Jamii inakatwa kama tozo ya ndani kwenye rekodi ya mwanachama.</p>')+panel('Ongeza kikundi',form('group',field('Jina kama lilivyo kwenye SMS',input('name'))+field('Mwezi wa kwanza wa jamii',input('start','month',currentMonth(),'min="2000-01"'))+field('Jamii kwa mwezi (TSh)',input('fee','number',5000,'min="0" step="1" max="100000000000"')),'Ongeza kikundi'));}
+$('content').innerHTML=body;
+}
+
+function parseSMS(raw){
+const t=raw.replace(/\s+/g,' ').trim();
+const share=t.match(/^(\d+)\s*\(([^)]+)\)\s+amenunua hisa za thamani ya Tsh\.?\s*([\d,.]+) toka kikundi cha (.+?) tarehe (\d{2})\/(\d{2})\/(\d{4}) at (\d{2}:\d{2})\.?$/i);
+const repay=t.match(/^(\d+)\s*\(([^)]+)\)\s+amelipa Tsh\.?\s*([\d,.]+) kama marejesho ya mkopo wa kikundi cha (.+?)\s*(\d{2})\/(\d{2})\/(\d{4}) saa (\d{2}:\d{2})\.?$/i);
+const loan=t.match(/^([A-Z0-9]+)\s+imethibitishwa\.\s*Mkopo wa (.+?) wa Tsh\.?\s*([\d,.]+) toka kikundi cha (.+?) umepelekwa kwa (\d+)\s*\(([^)]+)\)\.\s*Tarehe (\d{4}-\d{2}-\d{2}) saa (\d{2}:\d{2}:\d{2})\.\s*Salio la kikundi ni Tsh\.?\s*([\d,.]+)\.?$/i);
+const value=s=>Number(s.replaceAll(',',''));
+if(loan)return {type:'loan',reference:loan[1].toUpperCase(),loanType:loan[2],amount:value(loan[3]),group:loan[4],phone:phone(loan[5]),person:loan[6],date:loan[7],time:loan[8],groupBalance:value(loan[9].replace(/\.$/,''))};
+const match=share||repay;if(!match)return null;
+return {type:share?'share':'repay',phone:phone(match[1]),person:match[2],amount:value(match[3]),group:match[4],date:match[7]+'-'+match[6]+'-'+match[5],time:match[8]};
+}
+const key=s=>s.trim().replace(/\s+/g,' ').toUpperCase();
+const fingerprint=d=>[d.type,d.phone,d.amount,d.date,d.time].join('|');
+function post(group,type,data){
+ const time=data.time||(data.date===today()?new Intl.DateTimeFormat('en-GB',{timeZone:tz,timeStyle:'medium',hourCycle:'h23'}).format(new Date()):undefined);
+ group.ledger.push({...data,time,id:uid(),type});
+}
+function ingestSMS(raw,selectGroup){
+  const d=parseSMS(raw);const matches=d?state.groups.filter(x=>key(x.name)===key(d.group)):[];
+  const owner=matches.length===1?matches[0]:group;
+  let message;
+  const entry={id:uid(),data:d,raw:raw,received:today()};
+  try{if(!d)throw Error('Muundo wa SMS haujatambulika.');message=recordSMS(owner,d);entry.done=true;entry.status=message.startsWith('Muamala')?'Nakala':'Imerekodiwa';}
+  catch(e){entry.reason=e.message;entry.status=e.message.includes('inayofanana')?'Inaweza kuwa nakala':'Inahitaji uhakiki';message='SMS imewekwa kwenye uhakiki. '+e.message;}
+  owner.reviews.push(entry);
+  if(selectGroup)state.selected=owner.id;
+return message;
+}
+function recordSMS(group,d,target,force=false){
+ if(!Number.isSafeInteger(d.amount)||d.amount<1||!Number.isFinite(Date.parse(d.date))||new Date(d.date).toISOString().slice(0,10)!==d.date||d.date>today())throw Error('Kiasi au tarehe ya SMS haiwezi kutumika.');
+ if(key(d.group)!==key(group.name))throw Error('Jina la kikundi kwenye SMS halilingani na kikundi kilichochaguliwa.');
+ if(d.reference&&group.ledger.some(t=>t.reference===d.reference))return 'Muamala huu tayari umerekodiwa.';
+ if(!force&&group.ledger.some(t=>t.fingerprint===fingerprint(d)))throw Error('SMS inayofanana tayari ipo. Hakiki kama ni muamala tofauti.');
+ const m=group.members.find(m=>m.phone===d.phone);if(!m)throw Error('Sajili mwanachama mwenye namba iliyo kwenye SMS.');
+ const data={member:m.id,amount:d.amount,date:d.date,time:d.time,reference:d.reference,fingerprint:fingerprint(d),source:'M-Koba SMS'};
+ if(d.type==='repay'){
+  const eligible=group.ledger.filter(l=>l.type==='loan'&&l.member===m.id&&l.date<=d.date&&balance(l,group).debt>0);
+  const l=target?eligible.find(l=>l.id===target):eligible.length===1?eligible[0]:null;
+  if(!l)throw Error('Chagua mkopo unaohusika. Ikiwa haupo, ingiza rekodi ya mkopo kwanza.');
+  if(d.amount>balance(l,group).debt)throw Error('Malipo yanazidi deni la mkopo. Hakiki mgawanyo wa malipo.');
+  data.loan=l.id;
+ }
+ if(d.type==='loan')Object.assign(data,{rate:group.rate,method:group.method,months:group.months,loanType:d.loanType,groupBalance:d.groupBalance});
+ post(group,d.type,data);
+ return 'SMS imeingizwa kwenye rekodi.';
+}
+function notify(message,error=false){$('status').textContent=message;$('status').className='status'+(error?' error':'');}
+function csv(memberId=profile,from='',to=''){
+ if(from&&to&&from>to)throw Error('Tarehe ya kuanza lazima iwe kabla ya tarehe ya mwisho.');
+ const inPeriod=date=>(!from||date>=from)&&(!to||date<=to);
+ const group=g(),chosen=group.members.filter(m=>!memberId||m.id===memberId);
+ if(memberId&&!chosen.length)return;
+ const history=group.ledger.filter(t=>t.type!=='request'&&inPeriod(t.date)&&(!memberId||t.member===memberId));
+ const monthly=group.charges.filter(c=>(!from||c.month>=from.slice(0,7))&&(!to||c.month<=to.slice(0,7))&&(!memberId||c.member===memberId));
+ const plain=value=>{const text=value.replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#39;',"'"); return /^[=+\-@\t\r]/.test(text)?"'"+text:text;};
+ const quote=x=>'"'+plain(x).replaceAll('"','""')+'"';
+ const rows=[["Kikundi",esc(group.name)],["Kipindi",from||"Mwanzo",to||"Leo"],["Muhtasari wa sasa"],memberCols,...chosen.map(memberSummary),[],["Historia ya miamala"],["Tarehe","Mwanachama","Aina","Kiasi (TSh)"],...newestFirst(history).map(t=>[t.date,esc(name(t.member)),typeLabels[t.type],String(t.amount)]),[],["Tozo za jamii"],["Mwezi","Mwanachama","Kiasi (TSh)"],...monthly.map(c=>[c.month,esc(name(c.member)),String(c.amount)]),[],["Matumizi ya mfuko wa jamii"],["Tarehe","Aina","Maelezo","Kiasi (TSh)"],...(group.expenses||[]).filter(x=>inPeriod(x.date)).map(x=>[x.date,expenseTypes[x.category],esc(x.description),String(x.amount)])].map(row=>row.map(quote).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff',rows],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Ripoti-'+(memberId?chosen[0].id:'Kikundi')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function changePage(next){page=next;render();notify('');}
+document.addEventListener('click',event=>{
+const b=event.target.closest('button');if(!b)return;
+const d=b.dataset;
+if(d.connectGateway){gatewayKey=prompt('Weka KIKOBA_ADMIN_KEY')||'';pollGateway();return;}
+if(d.sampleSms){
+ const [y,m,day]=today().split('-');
+ const input=document.querySelector('textarea[name="message"]');
+ input.value='255700000001(ASHA MUSHI) amenunua hisa za thamani ya Tsh.60,000.00 toka kikundi cha '+g().name+' tarehe '+day+'/'+m+'/'+y+' at 10:19';
+ input.focus();
+ return;
+}
+if(d.profile){profile=d.profile;memberTab='summary';render();notify('');return;}
+if(d.closeProfile){profile=null;memberPortal=false;page='users';render();notify('');return;}
+if(d.portal){memberPortal=d.portal==='open';memberTab='summary';render();notify('');return;}
+if(d.nav){profile=null;changePage(d.nav);return;}
+
+if(d.memberTab){memberTab=d.memberTab;render();return;}
+if(d.export){csv();return;}
+if(d.approve||d.reject){const r=g().ledger.find(x=>x.id===(d.approve||d.reject)&&x.type==='request');if(!r||r.status)return;r.status=d.approve?'Imeidhinishwa':'Imekataliwa';render();notify(d.approve?'Ombi limeidhinishwa. Rekodi utoaji fedha ukikamilika.':'Ombi limekataliwa.');}
+});
+$('group').addEventListener('change',e=>{state.selected=e.target.value;profile=null;memberPortal=false;render();notify('');});
+document.addEventListener('submit',event=>{
+ const form=event.target;if(!form.dataset.form)return;
+ event.preventDefault();const f=Object.fromEntries(new FormData(form));const action=form.dataset.form;const group=g();
+ try{
+ if(action==='exportMember'){csv(profile||f.member,f.from,f.to);return;}
+ let message='Taarifa imehifadhiwa.';
+ if(action==='group'){
+  if(!f.name.trim()||state.groups.some(x=>key(x.name)===key(f.name)))throw Error('Weka jina tofauti la kikundi.');
+  const next=fresh(f.name.trim());next.start=f.start;next.fee=Number(f.fee);state.groups.push(next);state.selected=next.id;page='home';
+ }else if(action==='fundExpense'){
+  saveExpense(group,f);
+ }else if(action==='settings'){
+  group.feeHistory??=[{month:group.start,amount:group.fee}];
+  const effective=addMonths(currentMonth(),1);
+  group.feeHistory=group.feeHistory.filter(x=>x.month!==effective);
+  group.feeHistory.push({month:effective,amount:Number(f.fee)});
+  Object.assign(group,{rate:Number(f.rate),method:f.method,months:Number(f.months),fee:Number(f.fee)});
+ }else if(action==='member'){
+  const n=phone(f.phone);
+  if(!f.name.trim()||!/^255\d{9}$/.test(n)||group.members.some(x=>x.phone===n))throw Error('Weka jina na namba halali ya Tanzania ambayo bado haijasajiliwa kwenye kikundi.');
+  group.members.push({id:uid(),name:f.name.trim(),phone:n,joined:f.joined});
+ }else if(action==='sms'){
+  message=ingestSMS(f.message,true);
+ }else if(action==='review'){
+  const r=group.reviews.find(x=>x.id===f.id&&!x.done);if(!r?.data)throw Error('SMS haijapatikana.');
+  const reason=f.reason?.trim();if(!reason)throw Error('Eleza sababu ya uthibitisho.');
+  message=recordSMS(group,r.data,f.target,true);r.done=true;r.status=message.startsWith('Muamala')?'Nakala':'Imerekodiwa';r.resolution=reason;
+ }else if(action==='repay'){
+  const l=loans().find(x=>x.id===f.loan);
+  if(!l||f.date<l.date||f.date>today()||Number(f.amount)>balance(l).debt)throw Error('Hakiki tarehe na kiasi dhidi ya salio la mkopo.');
+  post(group,action,{member:l.member,loan:l.id,amount:Number(f.amount),date:f.date});
+ }else{
+  if(!group.members.some(x=>x.id===f.member)||f.date>today())throw Error('Chagua mwanachama na tarehe halali.');
+  if(action==='finePaid'&&Number(f.amount)>sum('fine',f.member)-sum('finePaid',f.member))throw Error('Malipo yanazidi deni la adhabu.');
+  const entry={member:f.member,amount:Number(f.amount),date:f.date};
+  if(f.rate!==undefined)Object.assign(entry,{rate:Number(f.rate),method:f.method,months:Number(f.months)});
+  if(f.reason)entry.reason=f.reason;
+  post(group,action,entry);
+ }
+ render();notify(message);
+ }catch(e){notify(e.message,true);}
+});
+$('logo').innerHTML=icon('coins');
+render();
+window.addEventListener('storage',event=>{
+ if(event.key!=='kikoba-android-pilot-v1'||!event.newValue||!profile)return;
+ const updated=JSON.parse(event.newValue);
+ if(standalone)state=updated;
+ else state.groups=updated.groups;
+ render();
+});
+let gatewayKey='', polling=false;
+async function pollGateway(){
+ if(!gatewayKey||polling||standalone)return;
+ polling=true;
+ try{
+  const response=await fetch('/api/inbox?after='+(state.smsCursor||0),{headers:{Authorization:'Bearer '+gatewayKey},cache:'no-store'});
+  if(!response.ok)throw Error('Angalia ufunguo wa admin.');
+  const messages=await response.json();
+  for(const item of messages){ingestSMS(item.message,false);state.smsCursor=item.seq;}
+  if(messages.length)render();
+  $('gateway-status').textContent=messages.length?'SMS mpya: '+messages.length:'SMS imeunganishwa';
+ }catch(error){$('gateway-status').textContent=error.message;}
+ finally{polling=false;}
+}
+setInterval(pollGateway,5000);
+let openMonth=currentMonth();
+setInterval(()=>{const month=currentMonth();if(month!==openMonth){openMonth=month;render();}},60000);
+</script></html>
