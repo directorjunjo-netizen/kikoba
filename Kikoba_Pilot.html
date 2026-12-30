@@ -18,6 +18,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const pages={home:'Muhtasari',users:'Wanachama',shares:'Hisa na gawio',loan:'Mikopo',heart:'Mfuko wa jamii',fine:'Adhabu',sms:'SMS za M-Koba',report:'Ripoti',settings:'Mipangilio'};
 const typeLabels={share:'Hisa',loan:'Mkopo uliotolewa',repay:'Marejesho',social:'Malipo ya jamii',fine:'Adhabu',finePaid:'Malipo ya adhabu',dividend:'Gawio',request:'Ombi la mkopo'};
 const $=id=>document.getElementById(id);
+const hasOwn=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const english={"Muhtasari":"Overview","Wanachama":"Members","Hisa na gawio":"Shares and dividends","Mikopo":"Loans","Mfuko wa jamii":"Community fund","Adhabu":"Penalties","SMS za M-Koba":"M-Koba SMS","Ripoti":"Reports","Mipangilio":"Settings","Kikundi":"Group","Menyu kuu":"Main menu","Data ya mfano":"Demo data","Dashboard ya msimamizi":"Admin dashboard","Ingiza SMS":"Import SMS","Jumla ya hisa":"Total shares","Mikopo inayodaiwa":"Outstanding loans","Jamii iliyolipwa":"Community contributions paid","Riba iliyolipwa":"Interest paid","Miamala ya karibuni":"Recent transactions","Makusanyo dhidi ya kiasi kilichotozwa":"Collected versus assessed","Makusanyo ya jamii":"Community fund collections","imetozwa":"assessed","wanachama":"members","SMS zinazosubiri uhakiki":"SMS awaiting review","Angalia mfuko":"View fund","Fungua uhakiki":"Review SMS","Ongeza mwanachama":"Add member","Jina":"Name","Namba ya simu":"Phone number","Mwezi aliojiunga":"Join month","Ongeza":"Add","Mwanachama":"Member","Namba":"Number","Alijiunga":"Joined","Rekodi":"Record","Fungua":"Open","Nunua hisa":"Buy shares","Rekodi hisa":"Record shares","Gawio":"Dividends","Rekodi gawio":"Record dividend","Rekodi za hisa na gawio":"Share and dividend records","Hisa":"Shares","Riba":"Interest","Riba (%)":"Interest (%)","Namna ya kuhesabu":"Calculation method","Miezi":"Months","Maombi na utoaji wa mikopo":"Loan requests and disbursements","Weka ombi":"Submit request","Kiasi":"Amount","Kiasi (TSh)":"Amount (TSh)","Hali":"Status","Idhini":"Approval","Idhinisha":"Approve","Kataa":"Reject","Inasubiri":"Pending","Imeidhinishwa":"Approved","Imekataliwa":"Rejected","Rekodi mkopo ambao tayari umetolewa":"Record a loan already issued","Rekodi mkopo":"Record loan","Rekodi marejesho":"Record repayment","Mkopo":"Loan","Chagua mkopo":"Select a loan","Tarehe":"Date","Rekodi malipo":"Record payment","Mikopo na ratiba":"Loans and schedules","Imelipwa":"Paid","Deni kuu":"Principal due","Deni la mkopo":"Loan principal due","Riba inayodaiwa":"Interest due","Jumla ya deni":"Total debt","Jumla ya madeni":"Total debt","Ratiba":"Schedule","Angalia":"View","Aina":"Type","Maelezo":"Description","Sababu":"Reason","Hatua":"Actions","Taarifa":"Details","Pesa ya jamii":"Community contributions","Marejesho":"Repayments","Mkopo uliotolewa":"Loan disbursement","Ombi la mkopo":"Loan request","Malipo ya jamii":"Community contributions paid","Malipo ya adhabu":"Penalty payments","Ongeza kikundi":"Add group","Sheria za kikundi":"Group rules","Jamii kwa mwezi (TSh)":"Monthly community contribution (TSh)","Hifadhi":"Save","Jina kama lilivyo kwenye SMS":"Group name as shown in SMS","Mwezi wa kwanza wa jamii":"First contribution month","Muhtasari kwa mwanachama":"Member summary","Pakua ripoti ya kikundi":"Download group report","Pakua ripoti ya mwanachama":"Download member report","Ripoti kwa kipindi":"Report by date range","Kikundi kizima":"Entire group","Kuanzia":"From","Hadi":"To","Pakua CSV":"Download CSV","Historia ya miamala":"Transaction history","Ingiza SMS ya M-Koba":"Import M-Koba SMS","SMS ya M-Koba":"M-Koba SMS","Bandika SMS ya hisa, mkopo uliotolewa au marejesho. Chagua kikundi husika juu.":"Paste a share purchase, loan disbursement, or repayment SMS. Select the group above.","Weka SMS ya mfano":"Use sample SMS","Soma SMS":"Read SMS","SMS za kuhakiki":"SMS to review","Haijatambulika":"Unrecognized","Angalia SMS":"View SMS","Sababu ya uthibitisho":"Approval reason","Thibitisha":"Confirm","Historia ya SMS":"SMS history","SMS na maelezo":"SMS and details","Imekamilika":"Completed","Imerekodiwa":"Recorded","Inahitaji uhakiki":"Needs review","Inaweza kuwa nakala":"Possible duplicate","Nakala":"Duplicate","Futa SMS":"Delete SMS","Ndiyo, futa SMS":"Yes, delete SMS","Ghairi":"Cancel","Rekodi matumizi ya mfuko":"Record fund expense","Hifadhi matumizi":"Save expense","Tozo na malipo ya jamii":"Community charges and payments","Tozo, malipo na madeni":"Charges, payments, and debts","Mwezi huu":"This month","Jumla iliyotozwa":"Total assessed","Deni":"Debt","Malipo ya ziada":"Overpayment","Michango kwa mwezi":"Monthly contributions","Historia ya malipo":"Payment history","Adhabu za kikundi":"Group penalties","Toza adhabu":"Assess penalty","Imetozwa":"Assessed","Historia ya adhabu":"Penalty history","Lugha":"Language","Muunganisho wa SMS":"SMS connection","Unganisha SMS":"Connect SMS","Ufunguo wa admin":"Admin key","Hifadhi muunganisho":"Save connection","Ondoa muunganisho":"Disconnect","Unganisha":"Connect","SMS imeunganishwa":"SMS connected","SMS hazijaunganishwa":"SMS disconnected","Inaangalia muunganisho…":"Checking connection…","Angalia ufunguo wa admin.":"Check the admin key.","Inbox haipatikani kwa sasa.":"The inbox is temporarily unavailable.","Imeshindwa kuhifadhi muunganisho kwenye browser hii.":"Could not save the connection in this browser.","SMS mpya:":"New SMS:","Mabadiliko ya riba yanatumika kwa mikopo mipya. Tozo mpya ya jamii inaanza mwezi unaofuata. Jamii inakatwa kama tozo ya ndani kwenye rekodi ya mwanachama.":"Interest changes apply to new loans. New community charges start the following month and are recorded in each member’s account.","Ufunguo huhifadhiwa kwenye browser hii. Ledger ya online huchakata SMS hata dashboard ikiwa imefungwa.":"This browser remembers the key. The online ledger processes SMS while the dashboard is closed.","Muundo wa SMS haujatambulika.":"The SMS format was not recognized.","Jina la kikundi kwenye SMS halilingani na kikundi kilichochaguliwa.":"The SMS group name does not match the selected group.","SMS inayofanana tayari ipo. Hakiki kama ni muamala tofauti.":"A matching SMS already exists. Check whether it is a separate transaction.","SMS imefutwa kwenye historia ya dashboard.":"SMS deleted from dashboard history."}; 
 Object.assign(english,{"Hamisha rekodi za browser hii kwenda kwenye server.":"Copy this browser’s records to the server.","Hamisha rekodi kwenda server":"Copy records to server","Ledger ya online inasubiri kuanzishwa.":"The online ledger is waiting to be initialized.","Subiri ledger ya online iunganishwe.":"Wait for the online ledger to connect.","Rekodi zimebadilika kwenye server. Nakala ya mabadiliko yako imehifadhiwa kwenye browser.":"The server records changed. A copy of your edits was saved in this browser."});
 Object.assign(english,{"Muhtasari wangu":"My overview","Hisa zangu":"My shares","Mikopo yangu":"My loans","Miamala yangu":"My transactions","Ripoti yangu":"My reports","Awamu iliyochelewa":"Overdue installment","Awamu inayofuata":"Next installment","Pakua ripoti yangu (CSV)":"Download my report (CSV)","Michango yangu kwa mwezi":"My monthly contributions","Mikopo na marejesho":"Loans and repayments","Adhabu na malipo":"Penalties and payments","Rudi kwenye rekodi ya admin":"Back to admin record","Rudi kwa wanachama":"Back to members","Angalia ukurasa wa mwanachama":"View member dashboard","Rekodi haipatikani":"Record unavailable","Fungua rekodi tena kutoka kwenye orodha ya wanachama.":"Open the record again from the member list.","Taarifa imehifadhiwa.":"Record saved."});
@@ -49,7 +50,7 @@ let gatewayStatus=gatewayKey?'Inaangalia muunganisho…':'SMS hazijaunganishwa';
 function tr(text){
  if(language!=='en')return text;
  const key=text.trim();
- if(Object.hasOwn(english,key))return text.replace(key,english[key]);
+ if(hasOwn(english,key))return text.replace(key,english[key]);
  return text.replace(/^SMS mpya:/,'New SMS:').replace(/^(\d+) wanachama\b/,'$1 members');
 }
 function localize(root){
@@ -161,7 +162,7 @@ function fundBalance(group,asOf=today()){
 }
 function saveExpense(group,f){
  const amount=Number(f.amount),description=f.description.trim();
- if(!Object.hasOwn(expenseTypes,f.category)||!description||!Number.isSafeInteger(amount)||amount<=0||!f.date||f.date>today())throw Error('Hakiki aina, maelezo, tarehe na kiasi cha matumizi.');
+ if(!hasOwn(expenseTypes,f.category)||!description||!Number.isSafeInteger(amount)||amount<=0||!f.date||f.date>today())throw Error('Hakiki aina, maelezo, tarehe na kiasi cha matumizi.');
  const dates=[f.date,...(group.expenses||[]).map(x=>x.date).filter(date=>date>=f.date)];
  if(dates.some(date=>fundBalance(group,date).remaining<amount))throw Error('Salio la mfuko halitoshi kwa tarehe hiyo.');
  (group.expenses??=[]).push({id:uid(),date:f.date,category:f.category,description,amount});
@@ -308,10 +309,10 @@ function changePage(next){page=next;render();notify('');showPageTop();}
 document.addEventListener('click',event=>{
 const b=event.target.closest('button');if(!b)return;
 const d=b.dataset;
-if(gatewayKey&&(onlineBase===null||savingOnline)&&['confirmSmsDelete','approve','reject'].some(key=>Object.hasOwn(d,key))){
+if(gatewayKey&&(onlineBase===null||savingOnline)&&['confirmSmsDelete','approve','reject'].some(key=>hasOwn(d,key))){
  notify('Subiri ledger ya online iunganishwe.',true);return;
 }
-if(d.selectSmsDelete||Object.hasOwn(d,'cancelSmsDelete')){
+if(d.selectSmsDelete||hasOwn(d,'cancelSmsDelete')){
  pendingSmsDelete=d.selectSmsDelete||null;
  render();
  return;
@@ -323,11 +324,11 @@ if(d.confirmSmsDelete&&pendingSmsDelete===d.confirmSmsDelete){
  notify('SMS imefutwa kwenye historia ya dashboard.');
  return;
 }
-if(Object.hasOwn(d,'initializeOnline')){
+if(hasOwn(d,'initializeOnline')){
  initializeOnline=true;pollGateway();return;
 }
 if(d.connectGateway){changePage('settings');if(!window.matchMedia('(max-width:760px)').matches)document.querySelector('[name="gatewayKey"]').focus();return;}
-if(Object.hasOwn(d,'disconnectGateway')){
+if(hasOwn(d,'disconnectGateway')){
  try{localStorage.removeItem(connectionStorage);}catch{notify('Imeshindwa kuhifadhi muunganisho kwenye browser hii.',true);return;}
  gatewayKey='';resetOnline();gatewayStatus='SMS hazijaunganishwa';render();return;
 }
