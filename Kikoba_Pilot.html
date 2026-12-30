@@ -31,7 +31,7 @@ try{state=JSON.parse(localStorage.getItem('kikoba-android-pilot-v1'))||seed()}ca
 const route=new URLSearchParams(location.hash.slice(1));
 const standalone=route.get('mwanachama');
 let profile=standalone, memberPortal=Boolean(standalone);
-let page='home', memberTab='summary';
+let page='home', memberTab='summary', pendingSmsDelete=null;
 const g=()=>state.groups.find(x=>x.id===(standalone?route.get('kikundi'):state.selected));
 function persist(){try{localStorage.setItem('kikoba-android-pilot-v1',JSON.stringify(state));}catch{ /* Keep the demo usable in this tab if storage is unavailable. */ }}
 function addMonths(month,n){const [y,m]=month.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7);}
@@ -158,7 +158,7 @@ panel('Rekodi marejesho',form('repay',field('Mkopo',select('loan',[['','Chagua m
 panel('Mikopo na ratiba',table(['Mwanachama','Mkopo','Riba','Imelipwa','Deni kuu','Riba inayodaiwa','Jumla ya deni','Ratiba'],list.map(x=>{const b=balance(x);return [esc(name(x.member)),tzs(x.amount),tzs(b.interest),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),tzs(b.debt),'<details><summary>Angalia</summary>'+table(['Tarehe','Deni kuu','Riba'],b.rows.map(y=>[y.due,tzs(y.part),tzs(y.interest)]))+'</details>'];}))); }
 if(page==='heart'){body=fundView()+panel('Rekodi matumizi ya mfuko',form('fundExpense',field('Aina',select('category',Object.entries(expenseTypes)))+field('Maelezo',input('description','text','','maxlength="160"'))+field('Kiasi (TSh)',moneyInput('amount'))+field('Tarehe',input('date','date',today())),'Hifadhi matumizi'))+panel('Tozo na malipo ya jamii','<p class="muted">Tozo ya mwezi ni '+tzs(socialFee(group,currentMonth()))+' kwa mwanachama. Mfumo huongeza deni la mwezi unapofunguliwa. Malipo yanarekodiwa tofauti.</p>'+form('social',memberAmount(),'Rekodi malipo'))+panel('Tozo, malipo na madeni',table(['Mwanachama','Mwezi huu','Jumla iliyotozwa','Imelipwa','Deni','Malipo ya ziada'],group.members.map(m=>{const expected=charges(m.id),paid=sum('social',m.id);return [esc(m.name),tzs(total(group.charges.filter(c=>c.member===m.id&&c.month===currentMonth()).map(c=>c.amount))),tzs(expected),tzs(paid),tzs(Math.max(0,expected-paid)),tzs(Math.max(0,paid-expected))]})))+panel('Michango kwa mwezi',monthlySocial())+panel('Historia ya malipo',activity(group.ledger.filter(t=>t.type==='social')));}
 if(page==='fine'){body=panel('Adhabu za kikundi',form('fine',memberAmount()+field('Sababu',input('reason')),'Toza adhabu')+form('finePaid',memberAmount(),'Rekodi malipo')+table(['Mwanachama','Imetozwa','Imelipwa','Deni'],group.members.map(m=>[esc(m.name),tzs(sum('fine',m.id)),tzs(sum('finePaid',m.id)),tzs(sum('fine',m.id)-sum('finePaid',m.id))])))+panel('Historia ya adhabu',activity(group.ledger.filter(t=>['fine','finePaid'].includes(t.type))));}
-if(page==='sms'){body=panel('Ingiza SMS ya M-Koba','<p class="muted">Bandika SMS ya hisa, mkopo uliotolewa au marejesho. Chagua kikundi husika juu.</p>'+((group.id==='demo')?'<div class="row"><button class="secondary" data-sample-sms="true">Weka SMS ya mfano</button></div>':'')+form('sms','<textarea name="message" aria-label="SMS ya M-Koba" maxlength="3000" required></textarea>','Soma SMS'))+panel('SMS za kuhakiki',table(['Aina','Taarifa','Sababu','Hatua'],group.reviews.filter(r=>!r.done).map(r=>[typeLabels[r.data?.type]||'Haijatambulika','<details><summary>'+esc(r.data?tzs(r.data.amount):'Angalia SMS')+'</summary><div style="white-space:normal;min-width:200px">'+esc(r.raw)+'</div></details>',esc(r.reason),r.data?'<form class="row" data-form="review"><input type="hidden" name="id" value="'+r.id+'">'+(r.data.type==='repay'?select('target',[['','Chagua mkopo'],...loans().filter(l=>balance(l).debt>0&&group.members.find(m=>m.id===l.member)?.phone===r.data.phone).map(l=>[l.id,name(l.member)+' · '+tzs(balance(l).debt)+' · '+l.date])]):'')+field('Sababu ya uthibitisho',input('reason'))+button('Thibitisha','secondary')+'</form>':'—'])))+panel('Historia ya SMS',table(['Tarehe','Hali','Aina','SMS na maelezo'],[...group.reviews].reverse().map(r=>[esc(r.received||r.data?.date||'—'),esc(r.status||(r.done?'Imekamilika':'Inahitaji uhakiki')),typeLabels[r.data?.type]||'—','<details><summary>Angalia SMS</summary><p style="white-space:normal">'+esc(r.raw)+'</p><p>'+esc(r.resolution||r.reason||'')+'</p></details>'])));}
+if(page==='sms'){body=panel('Ingiza SMS ya M-Koba','<p class="muted">Bandika SMS ya hisa, mkopo uliotolewa au marejesho. Chagua kikundi husika juu.</p>'+((group.id==='demo')?'<div class="row"><button class="secondary" data-sample-sms="true">Weka SMS ya mfano</button></div>':'')+form('sms','<textarea name="message" aria-label="SMS ya M-Koba" maxlength="3000" required></textarea>','Soma SMS'))+panel('SMS za kuhakiki',table(['Aina','Taarifa','Sababu','Hatua'],group.reviews.filter(r=>!r.done).map(r=>[typeLabels[r.data?.type]||'Haijatambulika','<details><summary>'+esc(r.data?tzs(r.data.amount):'Angalia SMS')+'</summary><div style="white-space:normal;min-width:200px">'+esc(r.raw)+'</div></details>',esc(r.reason),r.data?'<form class="row" data-form="review"><input type="hidden" name="id" value="'+r.id+'">'+(r.data.type==='repay'?select('target',[['','Chagua mkopo'],...loans().filter(l=>balance(l).debt>0&&group.members.find(m=>m.id===l.member)?.phone===r.data.phone).map(l=>[l.id,name(l.member)+' · '+tzs(balance(l).debt)+' · '+l.date])]):'')+field('Sababu ya uthibitisho',input('reason'))+button('Thibitisha','secondary')+'</form>':'—'])))+panel('Historia ya SMS',table(['Tarehe','Hali','Aina','SMS na maelezo','Hatua'],[...group.reviews].reverse().map(r=>[esc(r.received||r.data?.date||'—'),esc(r.status||(r.done?'Imekamilika':'Inahitaji uhakiki')),typeLabels[r.data?.type]||'—','<details><summary>Angalia SMS</summary><p style="white-space:normal">'+esc(r.raw)+'</p><p>'+esc(r.resolution||r.reason||'')+'</p></details>',smsDeleteControl(r.id)])));}
 if(page==='report'){body=panel('Muhtasari kwa mwanachama',summaryTable(group.members)+'<button class="secondary" data-export="true">Pakua ripoti ya kikundi</button>')+panel('Ripoti kwa kipindi',form('exportMember',field('Mwanachama','<select name="member">'+options([['','Kikundi kizima'],...members().slice(1)])+'</select>')+field('Kuanzia','<input name="from" type="date">')+field('Hadi','<input name="to" type="date">'),'Pakua CSV'))+panel('Historia ya miamala',activity(group.ledger.filter(t=>t.type!=='request')));}
 if(page==='settings'){body=panel('Sheria za kikundi',form('settings',field('Riba (%)',input('rate','number',group.rate,'min="0" max="100" step="0.01"'))+field('Namna ya kuhesabu',select('method',Object.entries(methodLabel),group.method))+field('Miezi',input('months','number',group.months,'min="1" max="60"'))+field('Jamii kwa mwezi (TSh)',input('fee','number',group.fee,'min="0" step="1" max="100000000000"')),'Hifadhi')+'<p class="muted">Mabadiliko ya riba yanatumika kwa mikopo mipya. Tozo mpya ya jamii inaanza mwezi unaofuata. Jamii inakatwa kama tozo ya ndani kwenye rekodi ya mwanachama.</p>')+panel('Ongeza kikundi',form('group',field('Jina kama lilivyo kwenye SMS',input('name'))+field('Mwezi wa kwanza wa jamii',input('start','month',currentMonth(),'min="2000-01"'))+field('Jamii kwa mwezi (TSh)',input('fee','number',5000,'min="0" step="1" max="100000000000"')),'Ongeza kikundi'));}
 $('content').innerHTML=body;
@@ -180,8 +180,19 @@ function post(group,type,data){
  const time=data.time||(data.date===today()?new Intl.DateTimeFormat('en-GB',{timeZone:tz,timeStyle:'medium',hourCycle:'h23'}).format(new Date()):undefined);
  group.ledger.push({...data,time,id:uid(),type});
 }
+function smsGroups(name){
+ const normalized=key(name);
+ const exact=state.groups.filter(group=>key(group.name)===normalized);
+ if(exact.length||normalized!=='THINK GROW RICH')return exact;
+ return state.groups.filter(group=>group.id==='demo'&&key(group.name)==='THINK GROW RICH · MFANO');
+}
+function smsDeleteControl(id){
+ const safeId=esc(id);
+ if(pendingSmsDelete===id)return '<button class="danger" data-confirm-sms-delete="'+safeId+'">Ndiyo, futa SMS</button> <button data-cancel-sms-delete>Ghairi</button>';
+ return '<button data-select-sms-delete="'+safeId+'">Futa SMS</button>';
+}
 function ingestSMS(raw,selectGroup){
-  const d=parseSMS(raw);const matches=d?state.groups.filter(x=>key(x.name)===key(d.group)):[];
+  const d=parseSMS(raw);const matches=d?smsGroups(d.group):[];
   const owner=matches.length===1?matches[0]:g();
   let message;
   const entry={id:uid(),data:d,raw:raw,received:today()};
@@ -193,7 +204,7 @@ return message;
 }
 function recordSMS(group,d,target,force=false){
  if(!Number.isSafeInteger(d.amount)||d.amount<1||!Number.isFinite(Date.parse(d.date))||new Date(d.date).toISOString().slice(0,10)!==d.date||d.date>today())throw Error('Kiasi au tarehe ya SMS haiwezi kutumika.');
- if(key(d.group)!==key(group.name))throw Error('Jina la kikundi kwenye SMS halilingani na kikundi kilichochaguliwa.');
+ if(!smsGroups(d.group).includes(group))throw Error('Jina la kikundi kwenye SMS halilingani na kikundi kilichochaguliwa.');
  if(d.reference&&group.ledger.some(t=>t.reference===d.reference))return 'Muamala huu tayari umerekodiwa.';
  if(!force&&group.ledger.some(t=>t.fingerprint===fingerprint(d)))throw Error('SMS inayofanana tayari ipo. Hakiki kama ni muamala tofauti.');
  const m=group.members.find(m=>m.phone===d.phone);if(!m)throw Error('Sajili mwanachama mwenye namba iliyo kwenye SMS.');
@@ -226,11 +237,23 @@ function changePage(next){page=next;render();notify('');}
 document.addEventListener('click',event=>{
 const b=event.target.closest('button');if(!b)return;
 const d=b.dataset;
+if(d.selectSmsDelete||Object.hasOwn(d,'cancelSmsDelete')){
+ pendingSmsDelete=d.selectSmsDelete||null;
+ render();
+ return;
+}
+if(d.confirmSmsDelete&&pendingSmsDelete===d.confirmSmsDelete){
+ g().reviews=g().reviews.filter(item=>item.id!==pendingSmsDelete);
+ pendingSmsDelete=null;
+ render();
+ notify('SMS imefutwa kwenye historia ya dashboard.');
+ return;
+}
 if(d.connectGateway){$('gateway-form').hidden=false;$('gateway-key').focus();return;}
 if(d.sampleSms){
  const [y,m,day]=today().split('-');
  const input=document.querySelector('textarea[name="message"]');
- input.value='255700000001(ASHA MUSHI) amenunua hisa za thamani ya Tsh.60,000.00 toka kikundi cha '+g().name+' tarehe '+day+'/'+m+'/'+y+' at 10:19';
+ input.value='255700000001(ASHA) amenunua hisa za thamani ya Tsh.60000 toka kikundi cha THINK GROW RICH tarehe '+day+'/'+m+'/'+y+' at 16:45';
  input.focus();
  return;
 }
