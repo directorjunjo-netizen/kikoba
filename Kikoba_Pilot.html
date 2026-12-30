@@ -8,6 +8,8 @@ body{font-size:15px} aside{padding:12px 14px} .brand{margin-bottom:10px} nav{dis
 main{padding:14px;min-width:0} header{margin-bottom:14px} header .group{width:100%} #group{flex:1;min-width:0} .hero{gap:12px;margin-bottom:12px} .hero h1{overflow-wrap:anywhere} .cards{grid-template-columns:repeat(2,minmax(0,1fr))} .card strong{font-size:18px;overflow-wrap:anywhere} .panel{padding:13px;min-width:0} button.primary,button.secondary{min-height:44px} .row label.field{flex:1 1 145px;min-width:0} input,select,textarea{min-width:0!important;font-size:16px}
 .table table,.table tbody,.table tr,.table td{display:block;white-space:normal;width:100%} .table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .table tr{border:1px solid #e0e7dd;border-radius:10px;margin:0 0 8px;padding:6px 9px} .table td{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px;padding:7px 0;border:0;overflow-wrap:anywhere} .table td::before{content:attr(data-label);font-weight:650;color:#546b60;font-size:12px} .table td:has(details),.table td:has(form){display:block} .table td:has(details)::before,.table td:has(form)::before{display:none}
 }
+button{touch-action:manipulation}
+@media(max-width:760px){header>div:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%}header button+button{margin-left:0}#gateway-status{flex-basis:100%}nav button,main button{min-height:44px}nav button{overflow-wrap:anywhere}.status:empty{display:none}.status:not(:empty){position:fixed;z-index:10;inset:auto 12px max(12px,env(safe-area-inset-bottom));margin:0;padding:12px;border:1px solid #cdd9d0;border-radius:10px;background:white;box-shadow:0 4px 16px #102d2526;pointer-events:none}main{padding-bottom:80px}}
 .fallback details{padding:10px 0;border-bottom:1px solid #e0e7dd}.fallback summary{font-weight:700}</style>
 <aside><div class="brand"><i id="logo"></i>Kikoba</div><nav id="nav" aria-label="Menyu kuu"></nav></aside><main><header><div class="group"><label for="group">Kikundi</label><select id="group"></select></div><div><span class="pill">Android pilot · Data ya mfano</span> <button class="secondary" data-connect-gateway="true">Unganisha SMS</button> <small id="gateway-status" role="status"></small> <button class="secondary" data-nav="settings">Mipangilio</button></div></header><div id="content"><section class="fallback"><div class="hero"><div><p class="eyebrow">Demo · Data ya mfano</p><h1>Kikoba</h1><p>Muhtasari wa kikundi cha mfano</p></div></div><div class="panel"><h2>Angalia mfano wa mfumo</h2><details open><summary>Muhtasari</summary><p>Dashboard ya msimamizi inaonyesha jumla ya hisa, mikopo inayodaiwa na michango ya jamii.</p></details><details><summary>Rekodi ya mwanachama</summary><p>Hisa, deni la mkopo, riba, marejesho, pesa ya jamii na adhabu.</p></details><details><summary>SMS za M-Koba</summary><p>SMS za hisa, mikopo na marejesho huonekana kwenye historia ya miamala baada ya kusomwa.</p></details><p>Kwa demo inayofanya kazi, pakua faili na lifungue kwenye browser inayoruhusu JavaScript.</p></div></section></div><div id="status" class="status" role="status"></div></main>
 <script>
@@ -299,10 +301,16 @@ function csv(memberId=profile,from='',to=''){
  const rows=[["Kikundi",esc(group.name)],["Kipindi",from||"Mwanzo",to||"Leo"],["Muhtasari wa sasa"],memberCols,...chosen.map(memberSummary),[],["Historia ya miamala"],["Tarehe","Mwanachama","Aina","Kiasi (TSh)"],...newestFirst(history).map(t=>[t.date,esc(name(t.member)),typeLabels[t.type],String(t.amount)]),[],["Tozo za jamii"],["Mwezi","Mwanachama","Kiasi (TSh)"],...monthly.map(c=>[c.month,esc(name(c.member)),String(c.amount)]),[],["Matumizi ya mfuko wa jamii"],["Tarehe","Aina","Maelezo","Kiasi (TSh)"],...(group.expenses||[]).filter(x=>inPeriod(x.date)).map(x=>[x.date,expenseTypes[x.category],esc(x.description),String(x.amount)])].map(row=>row.map(quote).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob(['\ufeff',rows],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Ripoti-'+(memberId?chosen[0].id:'Kikundi')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function changePage(next){page=next;render();notify('');}
+function showPageTop(){
+ if(window.matchMedia('(max-width:760px)').matches)$('content').scrollIntoView({block:'start'});
+}
+function changePage(next){page=next;render();notify('');showPageTop();}
 document.addEventListener('click',event=>{
 const b=event.target.closest('button');if(!b)return;
 const d=b.dataset;
+if(gatewayKey&&(onlineBase===null||savingOnline)&&['confirmSmsDelete','approve','reject'].some(key=>Object.hasOwn(d,key))){
+ notify('Subiri ledger ya online iunganishwe.',true);return;
+}
 if(d.selectSmsDelete||Object.hasOwn(d,'cancelSmsDelete')){
  pendingSmsDelete=d.selectSmsDelete||null;
  render();
@@ -318,10 +326,7 @@ if(d.confirmSmsDelete&&pendingSmsDelete===d.confirmSmsDelete){
 if(Object.hasOwn(d,'initializeOnline')){
  initializeOnline=true;pollGateway();return;
 }
-if(gatewayKey&&(onlineBase===null||savingOnline)&&['confirmSmsDelete','approve','reject'].some(key=>Object.hasOwn(d,key))){
- notify('Subiri ledger ya online iunganishwe.',true);return;
-}
-if(d.connectGateway){changePage('settings');document.querySelector('[name="gatewayKey"]').focus();return;}
+if(d.connectGateway){changePage('settings');if(!window.matchMedia('(max-width:760px)').matches)document.querySelector('[name="gatewayKey"]').focus();return;}
 if(Object.hasOwn(d,'disconnectGateway')){
  try{localStorage.removeItem(connectionStorage);}catch{notify('Imeshindwa kuhifadhi muunganisho kwenye browser hii.',true);return;}
  gatewayKey='';resetOnline();gatewayStatus='SMS hazijaunganishwa';render();return;
@@ -333,12 +338,12 @@ if(d.sampleSms){
  input.focus();
  return;
 }
-if(d.profile){profile=d.profile;memberTab='summary';render();notify('');return;}
+if(d.profile){profile=d.profile;memberTab='summary';render();notify('');showPageTop();return;}
 if(d.closeProfile){profile=null;memberPortal=false;page='users';render();notify('');return;}
 if(d.portal){memberPortal=d.portal==='open';memberTab='summary';render();notify('');return;}
 if(d.nav){profile=null;changePage(d.nav);return;}
 
-if(d.memberTab){memberTab=d.memberTab;render();return;}
+if(d.memberTab){memberTab=d.memberTab;render();showPageTop();return;}
 if(d.export){csv();return;}
 if(d.approve||d.reject){const r=g().ledger.find(x=>x.id===(d.approve||d.reject)&&x.type==='request');if(!r||r.status)return;r.status=d.approve?'Imeidhinishwa':'Imekataliwa';render();notify(d.approve?'Ombi limeidhinishwa. Rekodi utoaji fedha ukikamilika.':'Ombi limekataliwa.');}
 });
@@ -434,7 +439,8 @@ async function pollGateway(){
    notify('Rekodi zimebadilika kwenye server. Nakala ya mabadiliko yako imehifadhiwa kwenye browser.',true);
   }else if(snapshot.state&&snapshot.revision!==onlineRevision){
    const editedDuringRequest=onlineBase!==null&&storedState()!==startingState;
-   if(saving||!editedDuringRequest)applyOnline(snapshot);
+   const editingForm=document.activeElement?.matches('main input, main select, main textarea');
+   if(saving||(!editedDuringRequest&&!editingForm))applyOnline(snapshot);
   }
   gatewayStatus=needsMigration?'Ledger ya online inasubiri kuanzishwa.':'SMS imeunganishwa';
   if(migrationChanged&&page==='settings'&&!profile)render();
