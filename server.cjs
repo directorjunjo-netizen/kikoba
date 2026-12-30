@@ -57,6 +57,9 @@ const server=http.createServer(async (req,res)=>{
   if(!Number.isSafeInteger(after)||after<0)return reply(400,{error:'Invalid cursor'});
   return reply(200,inbox.all(after));
  }
+ if(req.method==='GET'&&url.pathname==='/api/connection-status'){
+  return reply(200,{connected:Boolean(readLedger.get())});
+ }
  if(url.pathname==='/api/ledger'&&(req.method==='GET'||req.method==='PUT')){
   if(!equal(req.headers.authorization||'', 'Bearer '+admin))return reply(401,{error:'Unauthorized'});
   if(req.method==='GET')return reply(200,clientLedger(readLedger.get()));

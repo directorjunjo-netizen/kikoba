@@ -10,7 +10,7 @@ main{padding:14px;min-width:0} header{margin-bottom:14px} header .group{width:10
 }
 button{touch-action:manipulation}
 @media(max-width:760px){header>div:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%}header button+button{margin-left:0}#gateway-status{flex-basis:100%}nav button,main button{min-height:44px}nav button{overflow-wrap:anywhere}.status:empty{display:none}.status:not(:empty){position:fixed;z-index:10;inset:auto 12px max(12px,env(safe-area-inset-bottom));margin:0;padding:12px;border:1px solid #cdd9d0;border-radius:10px;background:white;box-shadow:0 4px 16px #102d2526;pointer-events:none}main{padding-bottom:80px}}
-.fallback details{padding:10px 0;border-bottom:1px solid #e0e7dd}.fallback summary{font-weight:700}</style>
+[hidden]{display:none!important}.fallback details{padding:10px 0;border-bottom:1px solid #e0e7dd}.fallback summary{font-weight:700}</style>
 <aside><div class="brand"><i id="logo"></i>Kikoba</div><nav id="nav" aria-label="Menyu kuu"></nav></aside><main><header><div class="group"><label for="group">Kikundi</label><select id="group"></select></div><div><span class="pill">Android pilot · Data ya mfano</span> <button class="secondary" data-connect-gateway="true">Unganisha SMS</button> <small id="gateway-status" role="status"></small> <button class="secondary" data-nav="settings">Mipangilio</button></div></header><div id="content"><section class="fallback"><div class="hero"><div><p class="eyebrow">Demo · Data ya mfano</p><h1>Kikoba</h1><p>Muhtasari wa kikundi cha mfano</p></div></div><div class="panel"><h2>Angalia mfano wa mfumo</h2><details open><summary>Muhtasari</summary><p>Dashboard ya msimamizi inaonyesha jumla ya hisa, mikopo inayodaiwa na michango ya jamii.</p></details><details><summary>Rekodi ya mwanachama</summary><p>Hisa, deni la mkopo, riba, marejesho, pesa ya jamii na adhabu.</p></details><details><summary>SMS za M-Koba</summary><p>SMS za hisa, mikopo na marejesho huonekana kwenye historia ya miamala baada ya kusomwa.</p></details><p>Kwa demo inayofanya kazi, pakua faili na lifungue kwenye browser inayoruhusu JavaScript.</p></div></section></div><div id="status" class="status" role="status"></div></main>
 <script>
 const icons={home:'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M22 21v-2a4 4 0 0 0-3-4 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8',shares:'M3 20h18 M6 16v-5 M12 16V4 M18 16V8',loan:'M3 7h18v12H3z M3 10h18 M7 15h4',heart:'M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 22l8.8-9a5.1 5.1 0 0 0 0-7.2',fine:'M12 3l10 17H2z M12 9v5 M12 17v.1',sms:'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',report:'M5 3h10l4 4v14H5z M8 11h8 M8 15h8 M8 18h5',settings:'M4 7h16 M4 17h16 M8 4v6 M16 14v6',coins:'M12 3c5 0 9 1.5 9 3.5S17 10 12 10 3 8.5 3 6.5 7 3 12 3z M3 7v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5V7 M3 12v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5'};
@@ -26,6 +26,8 @@ function preference(key){try{return localStorage.getItem(key)||'';}catch{return 
 const connectionStorage='kikoba-sms-connection';
 let language=preference('kikoba-language')==='en'?'en':'sw';
 let gatewayKey=preference(connectionStorage),polling=false;
+let sharedConnected=false,checkingShared=false;
+const hosted=location.protocol==='https:'||location.protocol==='http:';
 let onlineBase=null, onlineRevision=0, needsMigration=false, initializeOnline=false;
 let connectionGeneration=0;
 let onlineSaveTimer;
@@ -40,7 +42,7 @@ function applyOnline(snapshot){
  if(profile&&!g()?.members.some(member=>member.id===profile)){profile=null;memberPortal=false;}
  // Cache the last snapshot, including offline views.
  try{localStorage.setItem('kikoba-android-pilot-v1',onlineBase);}catch{}
- if(page!=='settings'||profile)render();
+ if(page!=='settings'||profile||!$('content').querySelector('#language-choice')||$('nav').textContent==='')render();
 }
 function resetOnline(){
  connectionGeneration++;onlineBase=null;onlineRevision=0;needsMigration=false;initializeOnline=false;
@@ -62,8 +64,17 @@ function localize(root){
  }
  for(const node of root.querySelectorAll('[aria-label]'))node.setAttribute('aria-label',tr(node.getAttribute('aria-label')));
 }
+Object.assign(english,{
+ 'Ingia kama admin':'Sign in as admin',
+ 'SMS zimeunganishwa kwenye server. Ingia kama admin kuona rekodi na mipangilio.':'SMS is connected on the server. Sign in as admin to view records and settings.'
+});
 function showConnection(){
- for(const id of ['gateway-status','settings-gateway-status'])if($(id))$(id).textContent=tr(gatewayStatus);
+ const connect=document.querySelector('header [data-connect-gateway]');
+ if(connect){
+  connect.hidden=sharedConnected&&onlineBase!==null;
+  connect.textContent=tr(sharedConnected?'Ingia kama admin':'Unganisha SMS');
+ }
+ for(const id of ['gateway-status','settings-gateway-status'])if($(id))$(id).textContent=tr(id==='gateway-status'&&sharedConnected?'SMS imeunganishwa':gatewayStatus);
 }
 function languagePanel(){
  return panel('Lugha','<label for="language-choice">Lugha</label> <select id="language-choice">'+options([['sw','Kiswahili'],['en','English']],language)+'</select>');
@@ -205,6 +216,16 @@ function renderProfile(){
 }
 function render(){
 document.documentElement.lang=language;
+ const locked=sharedConnected&&!standalone&&onlineBase===null;
+ for(const selector of ['header .group','header [data-nav="settings"]','header .pill']){
+  document.querySelector(selector).hidden=locked;
+ }
+ if(locked){
+  document.body.classList.remove('member-profile','member-portal');
+  $('nav').textContent='';
+  $('content').innerHTML=languagePanel()+panel('Ingia kama admin','<p>SMS zimeunganishwa kwenye server. Ingia kama admin kuona rekodi na mipangilio.</p><form data-gateway-form><label>Ufunguo wa admin <input name="gatewayKey" type="password" required autocomplete="off"></label> <button class="primary" type="submit">Ingia kama admin</button></form><p id="settings-gateway-status" role="status"></p>');
+  localize($('content'));showConnection();return;
+ }
 if(profile){renderProfile();localize($('content'));localize($('nav'));return;}
 document.body.classList.remove('member-profile','member-portal');
 document.title=language==='en'?'Kikoba - Group management':'Kikoba - Usimamizi wa vikundi';
@@ -433,6 +454,7 @@ async function pollGateway(){
   const snapshot=await response.json();
   if(generation!==connectionGeneration)return;
   const migrationChanged=needsMigration!==!snapshot.state;
+  sharedConnected=Boolean(snapshot.state);
   initializeOnline=false;needsMigration=!snapshot.state;
   if(response.status===409){
    localStorage.setItem('kikoba-online-conflict-backup',storedState());
@@ -449,9 +471,24 @@ async function pollGateway(){
   if(generation===connectionGeneration)gatewayStatus=error.message==='Angalia ufunguo wa admin.'?error.message:'Inbox haipatikani kwa sasa.';
  }finally{polling=false;savingOnline=false;showConnection();}
 }
-pollGateway();
-window.addEventListener('online',pollGateway);
-setInterval(pollGateway,5000);
+async function pollSharedConnection(){
+ if(!hosted||standalone||checkingShared||onlineBase!==null)return;
+ checkingShared=true;
+ try{
+  const response=await fetch('/api/connection-status',{cache:'no-store'});
+  if(!response.ok)return;
+  const {connected}=await response.json();
+  if(onlineBase===null&&typeof connected==='boolean'&&connected!==sharedConnected){
+   sharedConnected=connected;
+   render();
+  }
+ }catch{ /* Retry with the next connection check. */ }
+ finally{checkingShared=false;}
+}
+function refreshOnline(){pollGateway();pollSharedConnection();}
+refreshOnline();
+window.addEventListener('online',refreshOnline);
+setInterval(refreshOnline,5000);
 let openMonth=currentMonth();
 setInterval(()=>{const month=currentMonth();if(month!==openMonth){openMonth=month;render();}},60000);
 </script></html>
