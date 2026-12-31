@@ -10,8 +10,24 @@ main{padding:14px;min-width:0} header{margin-bottom:14px} header .group{width:10
 }
 button{touch-action:manipulation}
 @media(max-width:760px){header>div:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%}header button+button{margin-left:0}#gateway-status{flex-basis:100%}nav button,main button{min-height:44px}nav button{overflow-wrap:anywhere}.status:empty{display:none}.status:not(:empty){position:fixed;z-index:10;inset:auto 12px max(12px,env(safe-area-inset-bottom));margin:0;padding:12px;border:1px solid #cdd9d0;border-radius:10px;background:white;box-shadow:0 4px 16px #102d2526;pointer-events:none}main{padding-bottom:80px}}
-[hidden]{display:none!important}.fallback details{padding:10px 0;border-bottom:1px solid #e0e7dd}.fallback summary{font-weight:700}</style>
-<aside><div class="brand"><i id="logo"></i>Kikoba</div><nav id="nav" aria-label="Menyu kuu"></nav></aside><main><header><div class="group"><label for="group">Kikundi</label><select id="group"></select></div><div><span class="pill">Android pilot · Data ya mfano</span> <button class="secondary" data-connect-gateway="true">Unganisha SMS</button> <small id="gateway-status" role="status"></small> <button class="secondary" data-nav="settings">Mipangilio</button></div></header><div id="content"><section class="fallback"><div class="hero"><div><p class="eyebrow">Demo · Data ya mfano</p><h1>Kikoba</h1><p>Muhtasari wa kikundi cha mfano</p></div></div><div class="panel"><h2>Angalia mfano wa mfumo</h2><details open><summary>Muhtasari</summary><p>Dashboard ya msimamizi inaonyesha jumla ya hisa, mikopo inayodaiwa na michango ya jamii.</p></details><details><summary>Rekodi ya mwanachama</summary><p>Hisa, deni la mkopo, riba, marejesho, pesa ya jamii na adhabu.</p></details><details><summary>SMS za M-Koba</summary><p>SMS za hisa, mikopo na marejesho huonekana kwenye historia ya miamala baada ya kusomwa.</p></details><p>Kwa demo inayofanya kazi, pakua faili na lifungue kwenye browser inayoruhusu JavaScript.</p></div></section></div><div id="status" class="status" role="status"></div></main>
+[hidden]{display:none!important}.fallback details{padding:10px 0;border-bottom:1px solid #e0e7dd}.fallback summary{font-weight:700}
+.mobile-menu-bar,.mobile-menu-close,.mobile-menu-backdrop{display:none}
+@media(max-width:760px){
+ .mobile-menu-bar{display:flex;align-items:center;gap:12px;background:#102d25;color:#fff;padding:8px 14px;font-size:20px;font-weight:750;position:sticky;top:0;z-index:12}
+ .mobile-menu-bar button,.mobile-menu-close{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:8px;background:#285143;color:#fff;font-size:24px;line-height:1}
+ aside#main-sidebar{position:fixed;inset:0 auto 0 0;width:min(280px,calc(100% - 56px));z-index:15;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;transform:translateX(-100%);transition:transform .18s ease,visibility .18s}
+ .mobile-menu-open aside#main-sidebar{visibility:visible;transform:translateX(0)}
+ aside#main-sidebar .brand{padding-right:44px}
+ .mobile-menu-close{position:absolute;right:10px;top:10px}
+ #main-sidebar nav{display:flex;flex-direction:column;gap:4px}
+ #main-sidebar nav button{font-size:15px;padding:10px 12px;gap:12px}
+ #main-sidebar nav button svg{width:20px;height:20px}
+ .mobile-menu-open .mobile-menu-backdrop{display:block;position:fixed;inset:0;z-index:14;background:#071a14a6}
+ #content{scroll-margin-top:68px}
+}
+@media(prefers-reduced-motion:reduce){aside#main-sidebar{transition:none}}
+</style>
+<div class="mobile-menu-bar"><button id="mobile-menu-toggle" type="button" data-mobile-menu="open" aria-controls="main-sidebar" aria-expanded="false" aria-label="Fungua menyu">☰</button><span>Kikoba</span></div><div class="mobile-menu-backdrop" data-mobile-menu="close" aria-hidden="true"></div><aside id="main-sidebar"><button id="mobile-menu-close" class="mobile-menu-close" type="button" data-mobile-menu="close" aria-label="Funga menyu">×</button><div class="brand"><i id="logo"></i>Kikoba</div><nav id="nav" aria-label="Menyu kuu"></nav></aside><main><header><div class="group"><label for="group">Kikundi</label><select id="group"></select></div><div><span class="pill">Android pilot · Data ya mfano</span> <button class="secondary" data-connect-gateway="true">Unganisha SMS</button> <small id="gateway-status" role="status"></small> <button class="secondary" data-nav="settings">Mipangilio</button></div></header><div id="content"><section class="fallback"><div class="hero"><div><p class="eyebrow">Demo · Data ya mfano</p><h1>Kikoba</h1><p>Muhtasari wa kikundi cha mfano</p></div></div><div class="panel"><h2>Angalia mfano wa mfumo</h2><details open><summary>Muhtasari</summary><p>Dashboard ya msimamizi inaonyesha jumla ya hisa, mikopo inayodaiwa na michango ya jamii.</p></details><details><summary>Rekodi ya mwanachama</summary><p>Hisa, deni la mkopo, riba, marejesho, pesa ya jamii na adhabu.</p></details><details><summary>SMS za M-Koba</summary><p>SMS za hisa, mikopo na marejesho huonekana kwenye historia ya miamala baada ya kusomwa.</p></details><p>Kwa demo inayofanya kazi, pakua faili na lifungue kwenye browser inayoruhusu JavaScript.</p></div></section></div><div id="status" class="status" role="status"></div></main>
 <script>
 const icons={home:'M3 10l9-7 9 7v10H3z M9 20v-6h6v6',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M22 21v-2a4 4 0 0 0-3-4 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8',shares:'M3 20h18 M6 16v-5 M12 16V4 M18 16V8',loan:'M3 7h18v12H3z M3 10h18 M7 15h4',heart:'M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 22l8.8-9a5.1 5.1 0 0 0 0-7.2',fine:'M12 3l10 17H2z M12 9v5 M12 17v.1',sms:'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',report:'M5 3h10l4 4v14H5z M8 11h8 M8 15h8 M8 18h5',settings:'M4 7h16 M4 17h16 M8 4v6 M16 14v6',coins:'M12 3c5 0 9 1.5 9 3.5S17 10 12 10 3 8.5 3 6.5 7 3 12 3z M3 7v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5V7 M3 12v5c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-5'};
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
@@ -22,6 +38,13 @@ const hasOwn=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const english={"Muhtasari":"Overview","Wanachama":"Members","Hisa na gawio":"Shares and dividends","Mikopo":"Loans","Mfuko wa jamii":"Community fund","Adhabu":"Penalties","SMS za M-Koba":"M-Koba SMS","Ripoti":"Reports","Mipangilio":"Settings","Kikundi":"Group","Menyu kuu":"Main menu","Data ya mfano":"Demo data","Dashboard ya msimamizi":"Admin dashboard","Ingiza SMS":"Import SMS","Jumla ya hisa":"Total shares","Mikopo inayodaiwa":"Outstanding loans","Jamii iliyolipwa":"Community contributions paid","Riba iliyolipwa":"Interest paid","Miamala ya karibuni":"Recent transactions","Makusanyo dhidi ya kiasi kilichotozwa":"Collected versus assessed","Makusanyo ya jamii":"Community fund collections","imetozwa":"assessed","wanachama":"members","SMS zinazosubiri uhakiki":"SMS awaiting review","Angalia mfuko":"View fund","Fungua uhakiki":"Review SMS","Ongeza mwanachama":"Add member","Jina":"Name","Namba ya simu":"Phone number","Mwezi aliojiunga":"Join month","Ongeza":"Add","Mwanachama":"Member","Namba":"Number","Alijiunga":"Joined","Rekodi":"Record","Fungua":"Open","Nunua hisa":"Buy shares","Rekodi hisa":"Record shares","Gawio":"Dividends","Rekodi gawio":"Record dividend","Rekodi za hisa na gawio":"Share and dividend records","Hisa":"Shares","Riba":"Interest","Riba (%)":"Interest (%)","Namna ya kuhesabu":"Calculation method","Miezi":"Months","Maombi na utoaji wa mikopo":"Loan requests and disbursements","Weka ombi":"Submit request","Kiasi":"Amount","Kiasi (TSh)":"Amount (TSh)","Hali":"Status","Idhini":"Approval","Idhinisha":"Approve","Kataa":"Reject","Inasubiri":"Pending","Imeidhinishwa":"Approved","Imekataliwa":"Rejected","Rekodi mkopo ambao tayari umetolewa":"Record a loan already issued","Rekodi mkopo":"Record loan","Rekodi marejesho":"Record repayment","Mkopo":"Loan","Chagua mkopo":"Select a loan","Tarehe":"Date","Rekodi malipo":"Record payment","Mikopo na ratiba":"Loans and schedules","Imelipwa":"Paid","Deni kuu":"Principal due","Deni la mkopo":"Loan principal due","Riba inayodaiwa":"Interest due","Jumla ya deni":"Total debt","Jumla ya madeni":"Total debt","Ratiba":"Schedule","Angalia":"View","Aina":"Type","Maelezo":"Description","Sababu":"Reason","Hatua":"Actions","Taarifa":"Details","Pesa ya jamii":"Community contributions","Marejesho":"Repayments","Mkopo uliotolewa":"Loan disbursement","Ombi la mkopo":"Loan request","Malipo ya jamii":"Community contributions paid","Malipo ya adhabu":"Penalty payments","Ongeza kikundi":"Add group","Sheria za kikundi":"Group rules","Jamii kwa mwezi (TSh)":"Monthly community contribution (TSh)","Hifadhi":"Save","Jina kama lilivyo kwenye SMS":"Group name as shown in SMS","Mwezi wa kwanza wa jamii":"First contribution month","Muhtasari kwa mwanachama":"Member summary","Pakua ripoti ya kikundi":"Download group report","Pakua ripoti ya mwanachama":"Download member report","Ripoti kwa kipindi":"Report by date range","Kikundi kizima":"Entire group","Kuanzia":"From","Hadi":"To","Pakua CSV":"Download CSV","Historia ya miamala":"Transaction history","Ingiza SMS ya M-Koba":"Import M-Koba SMS","SMS ya M-Koba":"M-Koba SMS","Bandika SMS ya hisa, mkopo uliotolewa au marejesho. Chagua kikundi husika juu.":"Paste a share purchase, loan disbursement, or repayment SMS. Select the group above.","Weka SMS ya mfano":"Use sample SMS","Soma SMS":"Read SMS","SMS za kuhakiki":"SMS to review","Haijatambulika":"Unrecognized","Angalia SMS":"View SMS","Sababu ya uthibitisho":"Approval reason","Thibitisha":"Confirm","Historia ya SMS":"SMS history","SMS na maelezo":"SMS and details","Imekamilika":"Completed","Imerekodiwa":"Recorded","Inahitaji uhakiki":"Needs review","Inaweza kuwa nakala":"Possible duplicate","Nakala":"Duplicate","Futa SMS":"Delete SMS","Ndiyo, futa SMS":"Yes, delete SMS","Ghairi":"Cancel","Rekodi matumizi ya mfuko":"Record fund expense","Hifadhi matumizi":"Save expense","Tozo na malipo ya jamii":"Community charges and payments","Tozo, malipo na madeni":"Charges, payments, and debts","Mwezi huu":"This month","Jumla iliyotozwa":"Total assessed","Deni":"Debt","Malipo ya ziada":"Overpayment","Michango kwa mwezi":"Monthly contributions","Historia ya malipo":"Payment history","Adhabu za kikundi":"Group penalties","Toza adhabu":"Assess penalty","Imetozwa":"Assessed","Historia ya adhabu":"Penalty history","Lugha":"Language","Muunganisho wa SMS":"SMS connection","Unganisha SMS":"Connect SMS","Ufunguo wa admin":"Admin key","Hifadhi muunganisho":"Save connection","Ondoa muunganisho":"Disconnect","Unganisha":"Connect","SMS imeunganishwa":"SMS connected","SMS hazijaunganishwa":"SMS disconnected","Inaangalia muunganisho…":"Checking connection…","Angalia ufunguo wa admin.":"Check the admin key.","Inbox haipatikani kwa sasa.":"The inbox is temporarily unavailable.","Imeshindwa kuhifadhi muunganisho kwenye browser hii.":"Could not save the connection in this browser.","SMS mpya:":"New SMS:","Mabadiliko ya riba yanatumika kwa mikopo mipya. Tozo mpya ya jamii inaanza mwezi unaofuata. Jamii inakatwa kama tozo ya ndani kwenye rekodi ya mwanachama.":"Interest changes apply to new loans. New community charges start the following month and are recorded in each member’s account.","Ufunguo huhifadhiwa kwenye browser hii. Ledger ya online huchakata SMS hata dashboard ikiwa imefungwa.":"This browser remembers the key. The online ledger processes SMS while the dashboard is closed.","Muundo wa SMS haujatambulika.":"The SMS format was not recognized.","Jina la kikundi kwenye SMS halilingani na kikundi kilichochaguliwa.":"The SMS group name does not match the selected group.","SMS inayofanana tayari ipo. Hakiki kama ni muamala tofauti.":"A matching SMS already exists. Check whether it is a separate transaction.","SMS imefutwa kwenye historia ya dashboard.":"SMS deleted from dashboard history."}; 
 Object.assign(english,{"Hamisha rekodi za browser hii kwenda kwenye server.":"Copy this browser’s records to the server.","Hamisha rekodi kwenda server":"Copy records to server","Ledger ya online inasubiri kuanzishwa.":"The online ledger is waiting to be initialized.","Subiri ledger ya online iunganishwe.":"Wait for the online ledger to connect.","Rekodi zimebadilika kwenye server. Nakala ya mabadiliko yako imehifadhiwa kwenye browser.":"The server records changed. A copy of your edits was saved in this browser."});
 Object.assign(english,{"Muhtasari wangu":"My overview","Hisa zangu":"My shares","Mikopo yangu":"My loans","Miamala yangu":"My transactions","Ripoti yangu":"My reports","Awamu iliyochelewa":"Overdue installment","Awamu inayofuata":"Next installment","Pakua ripoti yangu (CSV)":"Download my report (CSV)","Michango yangu kwa mwezi":"My monthly contributions","Mikopo na marejesho":"Loans and repayments","Adhabu na malipo":"Penalties and payments","Rudi kwenye rekodi ya admin":"Back to admin record","Rudi kwa wanachama":"Back to members","Angalia ukurasa wa mwanachama":"View member dashboard","Rekodi haipatikani":"Record unavailable","Fungua rekodi tena kutoka kwenye orodha ya wanachama.":"Open the record again from the member list.","Taarifa imehifadhiwa.":"Record saved."});
+Object.assign(english,{
+ 'Ziada ya malipo → Hisa':'Payment surplus → Shares',
+ 'Ziada imeongezwa kwenye hisa.':'The surplus was added to shares.',
+ 'SMS imeingizwa. Ziada imeongezwa kwenye hisa.':'SMS recorded. The surplus was added to shares.',
+ 'Hakiki kiasi cha malipo na kiasi cha deni.':'Check the payment amount and outstanding debt.',
+ 'Chagua mkopo wenye deni na tarehe halali.':'Select an outstanding loan and a valid payment date.'
+});
 function preference(key){try{return localStorage.getItem(key)||'';}catch{return '';}}
 const connectionStorage='kikoba-sms-connection';
 let language=preference('kikoba-language')==='en'?'en':'sw';
@@ -129,7 +152,7 @@ const table=(cols,rows)=>rows.length?'<div class="table"><table><thead><tr>'+col
 const card=(k,t,v)=>'<div class="card"><i>'+icon(k)+'</i><span>'+t+'</span><strong>'+v+'</strong></div>';
 const compareTransaction=(a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'');
 const newestFirst=list=>[...list].reverse().sort((a,b)=>compareTransaction(b,a));
-function activity(list){return table(['Muamala','Mwanachama','Tarehe','Kiasi'],newestFirst(list).map(t=>['<span class="pill">'+typeLabels[t.type]+'</span>',esc(name(t.member)),esc(t.date),tzs(t.amount)]));}
+function activity(list){return table(['Muamala','Mwanachama','Tarehe','Kiasi'],newestFirst(list).map(t=>['<span class="pill">'+(t.allocatedFrom?'Ziada ya malipo → Hisa':typeLabels[t.type])+'</span>',esc(name(t.member)),esc(t.date),tzs(t.amount)]));}
 function memberSummary(m){
  const id=m.id,b=loans(id).map(l=>balance(l));
  const principal=total(b.map(x=>x.principalDue)),interest=total(b.map(x=>x.interestDue));
@@ -216,6 +239,8 @@ function renderProfile(){
 }
 function render(){
 document.documentElement.lang=language;
+ $('mobile-menu-toggle').setAttribute('aria-label',language==='en'?'Open menu':'Fungua menyu');
+ $('mobile-menu-close').setAttribute('aria-label',language==='en'?'Close menu':'Funga menyu');
  const locked=sharedConnected&&!standalone&&onlineBase===null;
  for(const selector of ['header .group','header [data-nav="settings"]','header .pill']){
   document.querySelector(selector).hidden=locked;
@@ -270,6 +295,24 @@ function post(group,type,data){
  const time=data.time||(data.date===today()?new Intl.DateTimeFormat('en-GB',{timeZone:tz,timeStyle:'medium',hourCycle:'h23'}).format(new Date()):undefined);
  group.ledger.push({...data,time,id:uid(),type});
 }
+function allocateDebtPayment(group,type,data,debt){
+ if(!Number.isSafeInteger(data.amount)||data.amount<1||!Number.isSafeInteger(debt)||debt<0){
+  throw Error('Hakiki kiasi cha malipo na kiasi cha deni.');
+ }
+ const paid=Math.min(data.amount,debt);
+ const excess=data.amount-paid;
+ const paymentId=uid();
+ const audit={paymentId,paymentTotal:data.amount};
+ if(paid)post(group,type,{...data,...audit,amount:paid});
+ if(excess){
+  post(group,'share',{
+   member:data.member,amount:excess,date:data.date,time:data.time,
+   ...audit,allocatedFrom:type,source:'Debt payment surplus',
+   ...(paid?{}:{reference:data.reference,fingerprint:data.fingerprint})
+  });
+ }
+ return excess;
+}
 function smsGroups(name){
  const normalized=key(name);
  const exact=state.groups.filter(group=>key(group.name)===normalized);
@@ -303,8 +346,9 @@ function recordSMS(group,d,target,force=false){
   const eligible=group.ledger.filter(l=>l.type==='loan'&&l.member===m.id&&l.date<=d.date&&balance(l,group).debt>0);
   const l=target?eligible.find(l=>l.id===target):eligible.length===1?eligible[0]:null;
   if(!l)throw Error('Chagua mkopo unaohusika. Ikiwa haupo, ingiza rekodi ya mkopo kwanza.');
-  if(d.amount>balance(l,group).debt)throw Error('Malipo yanazidi deni la mkopo. Hakiki mgawanyo wa malipo.');
   data.loan=l.id;
+  const excess=allocateDebtPayment(group,'repay',data,balance(l,group).debt);
+  return excess?'SMS imeingizwa. Ziada imeongezwa kwenye hisa.':'SMS imeingizwa kwenye rekodi.';
  }
  if(d.type==='loan')Object.assign(data,{rate:group.rate,method:group.method,months:group.months,loanType:d.loanType,groupBalance:d.groupBalance});
  post(group,d.type,data);
@@ -327,7 +371,22 @@ function showPageTop(){
  if(window.matchMedia('(max-width:760px)').matches)$('content').scrollIntoView({block:'start'});
 }
 function changePage(next){page=next;render();notify('');showPageTop();}
+function setMobileMenu(open,restoreFocus=false){
+ document.body.classList.toggle('mobile-menu-open',open);
+ $('mobile-menu-toggle').setAttribute('aria-expanded',String(open));
+ if(open)$('mobile-menu-close').focus();
+ else if(restoreFocus)$('mobile-menu-toggle').focus();
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&$('mobile-menu-toggle').getAttribute('aria-expanded')==='true'){
+  event.preventDefault();
+  setMobileMenu(false,true);
+ }
+});
 document.addEventListener('click',event=>{
+const menuAction=event.target.closest('[data-mobile-menu]')?.dataset.mobileMenu;
+if(menuAction){setMobileMenu(menuAction==='open',menuAction==='close');return;}
+if(event.target.closest('#main-sidebar nav button')&&$('mobile-menu-toggle').getAttribute('aria-expanded')==='true')setMobileMenu(false,true);
 const b=event.target.closest('button');if(!b)return;
 const d=b.dataset;
 if(gatewayKey&&(onlineBase===null||savingOnline)&&['confirmSmsDelete','approve','reject'].some(key=>hasOwn(d,key))){
@@ -409,15 +468,22 @@ document.addEventListener('submit',event=>{
   message=recordSMS(group,r.data,f.target,true);r.done=true;r.status=message.startsWith('Muamala')?'Nakala':'Imerekodiwa';r.resolution=reason;
  }else if(action==='repay'){
   const l=loans().find(x=>x.id===f.loan);
-  if(!l||f.date<l.date||f.date>today()||Number(f.amount)>balance(l).debt)throw Error('Hakiki tarehe na kiasi dhidi ya salio la mkopo.');
-  post(group,action,{member:l.member,loan:l.id,amount:Number(f.amount),date:f.date});
+  if(!l||f.date<l.date||f.date>today()||balance(l).debt<=0)throw Error('Chagua mkopo wenye deni na tarehe halali.');
+  const excess=allocateDebtPayment(group,action,{member:l.member,loan:l.id,amount:Number(f.amount),date:f.date},balance(l).debt);
+  if(excess)message='Ziada imeongezwa kwenye hisa.';
  }else{
   if(!group.members.some(x=>x.id===f.member)||f.date>today())throw Error('Chagua mwanachama na tarehe halali.');
-  if(action==='finePaid'&&Number(f.amount)>sum('fine',f.member)-sum('finePaid',f.member))throw Error('Malipo yanazidi deni la adhabu.');
   const entry={member:f.member,amount:Number(f.amount),date:f.date};
   if(f.rate!==undefined)Object.assign(entry,{rate:Number(f.rate),method:f.method,months:Number(f.months)});
   if(f.reason)entry.reason=f.reason;
-  post(group,action,entry);
+  if(action==='finePaid'||action==='social'){
+   if(action==='social')accrue(group);
+   const debt=action==='finePaid'?sum('fine',f.member)-sum('finePaid',f.member):charges(f.member)-sum('social',f.member);
+   const excess=allocateDebtPayment(group,action,entry,Math.max(0,debt));
+   if(excess)message='Ziada imeongezwa kwenye hisa.';
+  }else{
+   post(group,action,entry);
+  }
  }
  render();notify(message);
  }catch(e){notify(e.message,true);}
