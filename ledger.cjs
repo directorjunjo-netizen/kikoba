@@ -1,6 +1,6 @@
 'use strict';
 const {randomUUID:uid}=require('node:crypto');
-function importSms(state,raw){
+function importSms(state,raw,receivedAt=new Date().toISOString()){
  const g=()=>state.groups.find(group=>group.id===state.selected)||state.groups[0];
 const tz='Africa/Dar_es_Salaam';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -30,6 +30,24 @@ function post(group,type,data){
  const time=data.time||(data.date===today()?new Intl.DateTimeFormat('en-GB',{timeZone:tz,timeStyle:'medium',hourCycle:'h23'}).format(new Date()):undefined);
  group.ledger.push({...data,time,id:uid(),type});
 }
+function allocateDebtPayment(group,type,data,debt){
+ if(!Number.isSafeInteger(data.amount)||data.amount<1||!Number.isSafeInteger(debt)||debt<0){
+  throw Error('Hakiki kiasi cha malipo na kiasi cha deni.');
+ }
+ const paid=Math.min(data.amount,debt);
+ const excess=data.amount-paid;
+ const paymentId=uid();
+ const audit={paymentId,paymentTotal:data.amount};
+ if(paid)post(group,type,{...data,...audit,amount:paid});
+ if(excess){
+  post(group,'share',{
+   member:data.member,amount:excess,date:data.date,time:data.time,
+   ...audit,allocatedFrom:type,source:'Debt payment surplus',
+   ...(paid?{}:{reference:data.reference,fingerprint:data.fingerprint})
+  });
+ }
+ return excess;
+}
 function smsGroups(name){
  const normalized=key(name);
  const exact=state.groups.filter(group=>key(group.name)===normalized);
@@ -41,7 +59,7 @@ function ingestSMS(raw,selectGroup){
   const d=parseSMS(raw);const matches=d?smsGroups(d.group):[];
   const owner=matches.length===1?matches[0]:g();
   let message;
-  const entry={id:uid(),data:d,raw:raw,received:today()};
+  const entry={id:uid(),data:d,raw:raw,received:today(),receivedAt};
   try{if(!d)throw Error('Muundo wa SMS haujatambulika.');message=recordSMS(owner,d);entry.done=true;entry.status=message.startsWith('Muamala')?'Nakala':'Imerekodiwa';}
   catch(e){entry.reason=e.message;entry.status=e.message.includes('inayofanana')?'Inaweza kuwa nakala':'Inahitaji uhakiki';message='SMS imewekwa kwenye uhakiki. '+e.message;}
   owner.reviews.push(entry);
@@ -59,8 +77,9 @@ function recordSMS(group,d,target,force=false){
   const eligible=group.ledger.filter(l=>l.type==='loan'&&l.member===m.id&&l.date<=d.date&&balance(l,group).debt>0);
   const l=target?eligible.find(l=>l.id===target):eligible.length===1?eligible[0]:null;
   if(!l)throw Error('Chagua mkopo unaohusika. Ikiwa haupo, ingiza rekodi ya mkopo kwanza.');
-  if(d.amount>balance(l,group).debt)throw Error('Malipo yanazidi deni la mkopo. Hakiki mgawanyo wa malipo.');
   data.loan=l.id;
+  const excess=allocateDebtPayment(group,'repay',data,balance(l,group).debt);
+  return excess?'SMS imeingizwa. Ziada imeongezwa kwenye hisa.':'SMS imeingizwa kwenye rekodi.';
  }
  if(d.type==='loan')Object.assign(data,{rate:group.rate,method:group.method,months:group.months,loanType:d.loanType,groupBalance:d.groupBalance});
  post(group,d.type,data);

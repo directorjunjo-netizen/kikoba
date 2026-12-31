@@ -9,12 +9,15 @@ const admin = process.env.KIKOBA_ADMIN_KEY;
 if (!key || !admin || key === admin || admin.length < 24) throw Error('Set KIKOBA_SMS_KEY and a separate KIKOBA_ADMIN_KEY of at least 24 characters.');
 const db = new DatabaseSync(process.env.KIKOBA_DB_PATH || path.join(__dirname, 'inbox.sqlite'));
 db.exec('CREATE TABLE IF NOT EXISTS sms (seq INTEGER PRIMARY KEY, device TEXT NOT NULL, message_id TEXT NOT NULL, message TEXT NOT NULL, UNIQUE(device,message_id))');
-const insert = db.prepare('INSERT OR IGNORE INTO sms(device,message_id,message) VALUES(?,?,?)');
-const inbox = db.prepare('SELECT seq,message FROM sms WHERE seq>? ORDER BY seq LIMIT 100');
+if(!db.prepare('PRAGMA table_info(sms)').all().some(column=>column.name==='received_at')){
+ db.exec('ALTER TABLE sms ADD COLUMN received_at TEXT');
+}
+const insert = db.prepare('INSERT OR IGNORE INTO sms(device,message_id,message,received_at) VALUES(?,?,?,?)');
+const inbox = db.prepare('SELECT seq,message,received_at FROM sms WHERE seq>? ORDER BY seq LIMIT 100');
 db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS ledger (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, state TEXT NOT NULL, cursor INTEGER NOT NULL)');
 const readLedger=db.prepare('SELECT revision,state,cursor FROM ledger WHERE id=1');
 const writeLedger=db.prepare('INSERT INTO ledger VALUES (1,?,?,?) ON CONFLICT(id) DO UPDATE SET revision=excluded.revision,state=excluded.state,cursor=excluded.cursor');
-const pending=db.prepare('SELECT seq,message FROM sms WHERE seq>? ORDER BY seq');
+const pending=db.prepare('SELECT seq,message,received_at FROM sms WHERE seq>? ORDER BY seq');
 function commit(work){
  db.exec('BEGIN IMMEDIATE');
  try{const result=work();db.exec('COMMIT');return result;}
@@ -22,7 +25,7 @@ function commit(work){
 }
 function applyPending(state,cursor){
  for(const row of pending.all(cursor)){
-  importSms(state,row.message);
+  importSms(state,row.message,row.received_at);
   cursor=row.seq;
  }
  return cursor;
@@ -110,7 +113,7 @@ const server=http.createServer(async (req,res)=>{
   const sender=process.env.KIKOBA_SMS_SENDER;
   if(sender&&p.sender!==sender)return reply(200,{status:'ignored sender'});
   const result=commit(()=>{
-   const inserted=insert.run(device,p.messageId,p.message);
+   const inserted=insert.run(device,p.messageId,p.message,new Date().toISOString());
    const current=readLedger.get();
    if(inserted.changes&&current){
     const state=JSON.parse(current.state);

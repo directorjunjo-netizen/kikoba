@@ -129,6 +129,7 @@ Object.assign(english,{
  'Deni lote':'Total outstanding'
 });
 Object.assign(english,{'Tafuta':'Search','Funga utafutaji':'Close search','Hakuna matokeo.':'No matches.'});
+Object.assign(english,{'Tarehe na saa':'Date and time'});
 function tr(text){
  if(language!=='en')return text;
  const key=text.trim();
@@ -307,6 +308,15 @@ function fundExpenseHistory(){
  const group=g(),expenses=[...(group.expenses||[])].sort((a,b)=>b.date.localeCompare(a.date));
  return table(['Tarehe','Aina','Maelezo','Kiasi'],expenses.map(x=>[esc(x.date),esc(expenseTypes[x.category]),esc(x.description),tzs(x.amount)]));
 }
+const receiptDate=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
+const receiptTime=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function smsDetectedAt(entry){
+ const time=entry.receivedAt?new Date(entry.receivedAt):null;
+ return time&&Number.isFinite(time.getTime())?receiptDate.format(time)+' '+receiptTime.format(time):entry.received||entry.data?.date||'-';
+}
+function smsHistory(entries){
+ return [...entries].reverse().sort((a,b)=>smsDetectedAt(b).localeCompare(smsDetectedAt(a))||String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
+}
 function smsDropdown(id,label,body){
  const open=$('content').querySelector('[data-sms-dropdown="'+id+'"]')?.open;
  return '<details class="panel penalty-history" data-sms-dropdown="'+id+'"'+(open?' open':'')+'><summary>'+label+'</summary>'+body.replace('<div class="empty">','<div class="empty" data-empty-list-search>')+'</details>';
@@ -445,7 +455,7 @@ if(page==='fine'){
  '<details class="panel penalty-history"><summary>Wanachama wanaodaiwa adhabu</summary>'+names+'</details>'+
  '<details class="panel penalty-history"><summary>Historia ya adhabu</summary>'+activity(group.ledger.filter(item=>['fine','finePaid'].includes(item.type))).replace('<div class="empty">','<div class="empty" data-empty-list-search>')+'</details>';
 }
-if(page==='sms'){body=panel('Ingiza SMS ya M-Koba',''+((group.id==='demo')?'<div class="row"><button class="secondary" data-sample-sms="true">Weka SMS ya mfano</button></div>':'')+form('sms','<textarea name="message" aria-label="SMS ya M-Koba" maxlength="3000" required></textarea>','Soma SMS'))+smsDropdown('review','SMS za kuhakiki',table(['Aina','Taarifa','Sababu','Hatua'],group.reviews.filter(r=>!r.done).map(r=>[typeLabels[r.data?.type]||'Haijatambulika','<details><summary>'+esc(r.data?tzs(r.data.amount):'Angalia SMS')+'</summary><div data-raw-sms style="white-space:normal;min-width:200px">'+esc(r.raw)+'</div></details>',esc(r.reason),r.data?'<form class="row" data-form="review"><input type="hidden" name="id" value="'+r.id+'">'+(r.data.type==='repay'?select('target',[['','Chagua mkopo'],...loans().filter(l=>balance(l).debt>0&&group.members.find(m=>m.id===l.member)?.phone===r.data.phone).map(l=>[l.id,name(l.member)+' · '+tzs(balance(l).debt)+' · '+l.date])]):'')+field('Sababu ya uthibitisho',input('reason'))+button('Thibitisha','secondary')+'</form>':'—'])))+smsDropdown('history','Historia ya SMS',table(['Tarehe','Hali','Aina','SMS na maelezo','Hatua'],[...group.reviews].reverse().map(r=>[esc(r.received||r.data?.date||'—'),esc(r.status||(r.done?'Imekamilika':'Inahitaji uhakiki')),typeLabels[r.data?.type]||'—','<details><summary>Angalia SMS</summary><p data-raw-sms style="white-space:normal">'+esc(r.raw)+'</p><p>'+esc(r.resolution||r.reason||'')+'</p></details>',smsDeleteControl(r.id)])));}
+if(page==='sms'){body=panel('Ingiza SMS ya M-Koba',''+((group.id==='demo')?'<div class="row"><button class="secondary" data-sample-sms="true">Weka SMS ya mfano</button></div>':'')+form('sms','<textarea name="message" aria-label="SMS ya M-Koba" maxlength="3000" required></textarea>','Soma SMS'))+smsDropdown('review','SMS za kuhakiki',table(['Aina','Taarifa','Sababu','Hatua'],group.reviews.filter(r=>!r.done).map(r=>[typeLabels[r.data?.type]||'Haijatambulika','<details><summary>'+esc(r.data?tzs(r.data.amount):'Angalia SMS')+'</summary><div data-raw-sms style="white-space:normal;min-width:200px">'+esc(r.raw)+'</div></details>',esc(r.reason),r.data?'<form class="row" data-form="review"><input type="hidden" name="id" value="'+r.id+'">'+(r.data.type==='repay'?select('target',[['','Chagua mkopo'],...loans().filter(l=>balance(l).debt>0&&group.members.find(m=>m.id===l.member)?.phone===r.data.phone).map(l=>[l.id,name(l.member)+' · '+tzs(balance(l).debt)+' · '+l.date])]):'')+field('Sababu ya uthibitisho',input('reason'))+button('Thibitisha','secondary')+'</form>':'—'])))+smsDropdown('history','Historia ya SMS',table(['Tarehe na saa','Hali','Aina','SMS na maelezo','Hatua'],smsHistory(group.reviews).map(r=>[esc(smsDetectedAt(r)),esc(r.status||(r.done?'Imekamilika':'Inahitaji uhakiki')),typeLabels[r.data?.type]||'—','<details><summary>Angalia SMS</summary><p data-raw-sms style="white-space:normal">'+esc(r.raw)+'</p><p>'+esc(r.resolution||r.reason||'')+'</p></details>',smsDeleteControl(r.id)])));}
 if(page==='report'){body=panel('Muhtasari kwa mwanachama',summaryTable(group.members)+'<button class="secondary" data-export="true">Pakua ripoti ya kikundi</button>')+panel('Ripoti kwa kipindi',form('exportMember',field('Mwanachama','<select name="member">'+options([['','Kikundi kizima'],...members().slice(1)])+'</select>')+field('Kuanzia','<input name="from" type="date">')+field('Hadi','<input name="to" type="date">'),'Pakua CSV'))+panel('Historia ya miamala',activity(group.ledger.filter(t=>t.type!=='request')));}
 if(page==='settings'){body=preferencesPanel()+panel('Sheria za kikundi',form('settings',field('Riba (%)',input('rate','number',group.rate,'min="0" max="100" step="0.01"'))+field('Namna ya kuhesabu',select('method',Object.entries(methodLabel),group.method))+field('Miezi',input('months','number',group.months,'min="1" max="60"'))+field('Jamii kwa mwezi (TSh)',input('fee','number',group.fee,'min="0" step="1" max="100000000000"')),'Hifadhi')+'')+panel('Ongeza kikundi',form('group',field('Jina kama lilivyo kwenye SMS',input('name'))+field('Mwezi wa kwanza wa jamii',input('start','month',currentMonth(),'min="2000-01"'))+field('Jamii kwa mwezi (TSh)',input('fee','number',5000,'min="0" step="1" max="100000000000"')),'Ongeza kikundi'));}
 $('content').innerHTML=body;
@@ -506,7 +516,7 @@ function ingestSMS(raw,selectGroup){
   const d=parseSMS(raw);const matches=d?smsGroups(d.group):[];
   const owner=matches.length===1?matches[0]:g();
   let message;
-  const entry={id:uid(),data:d,raw:raw,received:today()};
+  const entry={id:uid(),data:d,raw:raw,received:today(),receivedAt:new Date().toISOString()};
   try{if(!d)throw Error('Muundo wa SMS haujatambulika.');message=recordSMS(owner,d);entry.done=true;entry.status=message.startsWith('Muamala')?'Nakala':'Imerekodiwa';}
   catch(e){entry.reason=e.message;entry.status=e.message.includes('inayofanana')?'Inaweza kuwa nakala':'Inahitaji uhakiki';message='SMS imewekwa kwenye uhakiki. '+e.message;}
   owner.reviews.push(entry);
