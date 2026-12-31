@@ -130,6 +130,7 @@ Object.assign(english,{
 });
 Object.assign(english,{'Tafuta':'Search','Funga utafutaji':'Close search','Hakuna matokeo.':'No matches.'});
 Object.assign(english,{'Tarehe na saa':'Date and time'});
+Object.assign(english,{'Saa':'Time'});
 function tr(text){
  if(language!=='en')return text;
  const key=text.trim();
@@ -219,7 +220,9 @@ const table=(cols,rows)=>rows.length?'<div class="table"><table><thead><tr>'+col
 const card=(k,t,v)=>'<div class="card"><i>'+icon(k)+'</i><span>'+t+'</span><strong>'+v+'</strong></div>';
 const compareTransaction=(a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'');
 const newestFirst=list=>[...list].reverse().sort((a,b)=>compareTransaction(b,a));
-function activity(list){return table(['Muamala','Mwanachama','Tarehe','Kiasi'],newestFirst(list).map(t=>['<span class="pill">'+(t.allocatedFrom?'Ziada ya malipo → Hisa':typeLabels[t.type])+'</span>',esc(name(t.member)),esc(t.date),tzs(t.amount)]));}
+const transactionTime=entry=>entry.time||'';
+const displayTransactionTime=entry=>esc(transactionTime(entry)||'—');
+function activity(list){return table(['Muamala','Mwanachama','Tarehe','Saa','Kiasi'],newestFirst(list).map(t=>['<span class="pill">'+(t.allocatedFrom?'Ziada ya malipo → Hisa':typeLabels[t.type])+'</span>',esc(name(t.member)),esc(t.date),displayTransactionTime(t),tzs(t.amount)]));}
 function memberSummary(m){
  const id=m.id,b=loans(id).map(l=>balance(l));
  const principal=total(b.map(x=>x.principalDue)),interest=total(b.map(x=>x.interestDue));
@@ -238,21 +241,21 @@ function summaryTable(members){
  return ''+table(memberCols,members.map(memberSummary));
 }
 function memberLoans(m){
- const rows=loans(m.id).map(l=>{
+ const rows=newestFirst(loans(m.id)).map(l=>{
   const b=balance(l);
   const payments=g().ledger.filter(x=>x.type==='repay'&&x.loan===l.id).sort(compareTransaction);
   const through=[];
   let previous={principalPaid:0,interestPaid:0};
-  const history=table(['Tarehe','Malipo','Mkopo uliolipwa','Riba iliyolipwa'],payments.map(x=>{
+  const history=table(['Tarehe','Saa','Malipo','Mkopo uliolipwa','Riba iliyolipwa'],payments.map(x=>{
    through.push(x);
    const after=balance(l,{ledger:through});
-   const row=[esc(x.date),tzs(x.amount),tzs(after.principalPaid-previous.principalPaid),tzs(after.interestPaid-previous.interestPaid)];
+   const row=[esc(x.date),displayTransactionTime(x),tzs(x.amount),tzs(after.principalPaid-previous.principalPaid),tzs(after.interestPaid-previous.interestPaid)];
    previous=after;
    return row;
   }).reverse());
-  return [esc(l.date),tzs(l.amount),tzs(b.principalPaid),tzs(b.interestPaid),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),'<span class="pill">'+(b.debt?'Unaendelea':'Umelipwa')+'</span>',tzs(b.debt),'<details><summary>Angalia malipo</summary>'+history+'</details>'];
+  return [esc(l.date),displayTransactionTime(l),tzs(l.amount),tzs(b.principalPaid),tzs(b.interestPaid),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),'<span class="pill">'+(b.debt?'Unaendelea':'Umelipwa')+'</span>',tzs(b.debt),'<details><summary>Angalia malipo</summary>'+history+'</details>'];
  });
- return table(['Tarehe','Mkopo uliotolewa','Mkopo uliolipwa (bila riba)','Riba iliyolipwa','Jumla iliyolipwa','Deni la mkopo (bila riba)','Riba inayodaiwa','Hali','Jumla ya deni la mkopo (pamoja na riba)','Historia'],rows);
+ return table(['Tarehe','Saa','Mkopo uliotolewa','Mkopo uliolipwa (bila riba)','Riba iliyolipwa','Jumla iliyolipwa','Deni la mkopo (bila riba)','Riba inayodaiwa','Hali','Jumla ya deni la mkopo (pamoja na riba)','Historia'],rows);
 }
 const expenseTypes={funeral:'Misiba',celebration:'Sherehe',transport:'Nauli za mikutano',drinks:'Vinywaji',other:'Mengineyo'};
 function socialFee(group,month){return [...(group.feeHistory||[])].reverse().find(x=>x.month<=month)?.amount??group.fee;}
@@ -266,7 +269,7 @@ function saveExpense(group,f){
  if(!hasOwn(expenseTypes,f.category)||!description||!Number.isSafeInteger(amount)||amount<=0||!f.date||f.date>today())throw Error('Hakiki aina, maelezo, tarehe na kiasi cha matumizi.');
  const dates=[f.date,...(group.expenses||[]).map(x=>x.date).filter(date=>date>=f.date)];
  if(dates.some(date=>fundBalance(group,date).remaining<amount))throw Error('Salio la mfuko halitoshi kwa tarehe hiyo.');
- (group.expenses??=[]).push({id:uid(),date:f.date,category:f.category,description,amount});
+ (group.expenses??=[]).push({id:uid(),date:f.date,time:f.date===today()?receiptTime.format(new Date()):undefined,category:f.category,description,amount});
 }
 let contributionMonth='';
 function monthlySocial(member){
@@ -305,8 +308,8 @@ function fundView(member){
   section('expenses','Matumizi ya mfuko',expenses)+section('payments','Michango',contributions)+'</div>';
 }
 function fundExpenseHistory(){
- const group=g(),expenses=[...(group.expenses||[])].sort((a,b)=>b.date.localeCompare(a.date));
- return table(['Tarehe','Aina','Maelezo','Kiasi'],expenses.map(x=>[esc(x.date),esc(expenseTypes[x.category]),esc(x.description),tzs(x.amount)]));
+ const expenses=newestFirst(g().expenses||[]);
+ return table(['Tarehe','Saa','Aina','Maelezo','Kiasi'],expenses.map(x=>[esc(x.date),displayTransactionTime(x),esc(expenseTypes[x.category]),esc(x.description),tzs(x.amount)]));
 }
 const receiptDate=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});
 const receiptTime=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -444,8 +447,8 @@ let body='';
 if(page==='home'){const collected=sum('social'),expected=charges(),debt=total(loans().map(l=>balance(l).debt));body='<div class="hero"><div><div class="eyebrow">Dashboard ya msimamizi</div><h1>'+esc(group.name)+'</h1><p>'+group.members.length+' wanachama · '+esc(currentMonth())+'</p></div></div><div class="cards">'+card('shares','Jumla ya hisa',tzs(sum('share')))+card('loan','Mikopo inayodaiwa',tzs(debt))+card('heart','Jamii iliyolipwa',tzs(collected))+card('coins','Riba iliyolipwa',tzs(total(loans().map(l=>balance(l).interestPaid))))+'</div><div class="split">'+panel('Miamala ya karibuni',activity(newestFirst(group.ledger).slice(0,6)))+panel('Mfuko wa jamii','<h2>'+tzs(collected)+'</h2><progress aria-label="Makusanyo ya jamii" value="'+Math.min(collected,expected)+'" max="'+(expected||1)+'"></progress><p class="muted">'+tzs(expected)+' imetozwa</p><button data-nav="heart" class="secondary">Angalia mfuko</button><hr><p><strong>'+group.reviews.filter(r=>!r.done).length+'</strong> SMS zinazosubiri uhakiki</p><button data-nav="sms" class="secondary">Fungua uhakiki</button>')+'</div>';}
 if(page==='users'){body=panel('Ongeza mwanachama',form('member',field('Jina',input('name'))+field('Namba ya simu',input('phone','tel'))+field('Mwezi aliojiunga',input('joined','month',currentMonth())),'Ongeza'))+panel('Wanachama',group.members.length?'<ul class="member-list">'+group.members.map(member=>'<li class="member-list-row"><span class="member-list-name" data-raw-sms title="'+esc(member.name)+'">'+esc(member.name)+'</span><button class="secondary member-detail-button" type="button" data-profile="'+esc(member.id)+'">Taarifa</button></li>').join('')+'</ul>':'<div class="empty">Hakuna rekodi bado.</div>');}
 if(page==='shares'){body='<div class="cards">'+card('shares','Jumla ya hisa',tzs(sum('share')))+card('coins','Jumla ya gawio',tzs(sum('dividend')))+'</div>'+panel('Rekodi za hisa na gawio',activity(group.ledger.filter(t=>['share','dividend'].includes(t.type))));}
-if(page==='loan'){const list=loans();
-body=panel('Mikopo na ratiba',table(['Mwanachama','Mkopo','Riba','Imelipwa','Deni kuu','Riba inayodaiwa','Jumla ya deni','Ratiba'],list.map(x=>{const b=balance(x);return [esc(name(x.member)),tzs(x.amount),tzs(b.interest),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),tzs(b.debt),'<details><summary>Angalia</summary>'+table(['Tarehe','Deni kuu','Riba'],b.rows.map(y=>[y.due,tzs(y.part),tzs(y.interest)]))+'</details>'];})))+panel('Historia ya marejesho',activity(group.ledger.filter(t=>t.type==='repay')));
+if(page==='loan'){const list=newestFirst(loans());
+body=panel('Mikopo na ratiba',table(['Mwanachama','Tarehe','Saa','Mkopo','Riba','Imelipwa','Deni kuu','Riba inayodaiwa','Jumla ya deni','Ratiba'],list.map(x=>{const b=balance(x);return [esc(name(x.member)),esc(x.date),displayTransactionTime(x),tzs(x.amount),tzs(b.interest),tzs(b.paid),tzs(b.principalDue),tzs(b.interestDue),tzs(b.debt),'<details><summary>Angalia</summary>'+table(['Tarehe','Deni kuu','Riba'],b.rows.map(y=>[y.due,tzs(y.part),tzs(y.interest)]))+'</details>'];})))+panel('Historia ya marejesho',activity(group.ledger.filter(t=>t.type==='repay')));
 }
 if(page==='heart')body=fundView();
 if(page==='fine'){
@@ -554,7 +557,7 @@ function csv(memberId=profile,from='',to=''){
  const plain=value=>{const text=value.replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"').replaceAll('&#39;',"'"); return /^[=+\-@\t\r]/.test(text)?"'"+text:text;};
  const quote=x=>'"'+plain(x).replaceAll('"','""')+'"';
  const headers=(...cells)=>cells.map(tr);
- const rows=[[tr("Kikundi"),esc(group.name)],[tr("Kipindi"),from||tr("Mwanzo"),to||tr("Leo")],headers("Muhtasari wa sasa"),memberCols.map(tr),...chosen.map(memberSummary),[],headers("Historia ya miamala"),headers("Tarehe","Mwanachama","Aina","Kiasi (TSh)"),...newestFirst(history).map(t=>[t.date,esc(name(t.member)),tr(typeLabels[t.type]||t.type),String(t.amount)]),[],headers("Tozo za jamii"),headers("Mwezi","Mwanachama","Kiasi (TSh)"),...monthly.map(c=>[c.month,esc(name(c.member)),String(c.amount)]),[],headers("Matumizi ya mfuko wa jamii"),headers("Tarehe","Aina","Maelezo","Kiasi (TSh)"),...(group.expenses||[]).filter(x=>inPeriod(x.date)).map(x=>[x.date,tr(expenseTypes[x.category]||x.category),esc(x.description),String(x.amount)])].map(row=>row.map(quote).join(',')).join('\r\n');
+ const rows=[[tr("Kikundi"),esc(group.name)],[tr("Kipindi"),from||tr("Mwanzo"),to||tr("Leo")],headers("Muhtasari wa sasa"),memberCols.map(tr),...chosen.map(memberSummary),[],headers("Historia ya miamala"),headers("Tarehe","Saa","Mwanachama","Aina","Kiasi (TSh)"),...newestFirst(history).map(t=>[t.date,transactionTime(t),esc(name(t.member)),tr(typeLabels[t.type]||t.type),String(t.amount)]),[],headers("Tozo za jamii"),headers("Mwezi","Mwanachama","Kiasi (TSh)"),...monthly.map(c=>[c.month,esc(name(c.member)),String(c.amount)]),[],headers("Matumizi ya mfuko wa jamii"),headers("Tarehe","Saa","Aina","Maelezo","Kiasi (TSh)"),...newestFirst((group.expenses||[]).filter(x=>inPeriod(x.date))).map(x=>[x.date,transactionTime(x),tr(expenseTypes[x.category]||x.category),esc(x.description),String(x.amount)])].map(row=>row.map(quote).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob(['\ufeff',rows],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=tr('Ripoti')+'-'+(memberId?chosen[0].id:tr('Kikundi'))+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function showPageTop(){
